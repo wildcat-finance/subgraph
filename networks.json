@@ -107,20 +107,28 @@
         "startBlock": 4796511
       },
       "HooksFactory": {
-        "address": "0xE967A79399C3C4dE66F0d66B3B2656e1C63C8B47",
-        "startBlock": 12170120
+        "address": "0xdE957747C5B2a6831C947ec0fB33031b09f9c1EA",
+        "startBlock": 12236595
       },
       "HooksFactoryRevolving": {
-        "address": "0x9d3E40508f9c9148e8529fbd81fCA75Ed4dCf13e",
-        "startBlock": 12170126
+        "address": "0xbb18598f0dF5b1f039b236A6203aF640ca807893",
+        "startBlock": 12236601
       },
       "CollateralFactory": {
         "address": "0x58Ab4755221869cfcAe2A4F3EE31d591bA6AE1D0",
         "startBlock": 9751444
       },
       "Wildcat4626WrapperFactory": {
-        "address": "0xF45bf6d89A34003226EbE388B0291798F534dE9F",
-        "startBlock": 12170117
+        "address": "0x21017078c8f135b897D952d332FA4F29884dCccA",
+        "startBlock": 12236590
+      },
+      "KYCRegistry": {
+        "address": "0x14CF89a3AB6D624236fc10B6c8148e5a845861D2",
+        "startBlock": 12236617
+      },
+      "KYCRoleProviderFactory": {
+        "address": "0xA658f9c41a93BE2B2e75C0C759c6ee42777515E8",
+        "startBlock": 12236619
       }
     },
     "hooksFactories": [
@@ -258,17 +266,31 @@
         "indexed": true
       },
       {
-        "name": "HooksFactory",
+        "name": "HooksFactoryStandardV2_5_9",
         "marketType": "legacy",
         "address": "0xE967A79399C3C4dE66F0d66B3B2656e1C63C8B47",
         "startBlock": 12170120,
         "indexed": true
       },
       {
-        "name": "HooksFactoryRevolving",
+        "name": "HooksFactoryRevolvingV2_5_9",
         "marketType": "revolving",
         "address": "0x9d3E40508f9c9148e8529fbd81fCA75Ed4dCf13e",
         "startBlock": 12170126,
+        "indexed": false
+      },
+      {
+        "name": "HooksFactory",
+        "marketType": "legacy",
+        "address": "0xdE957747C5B2a6831C947ec0fB33031b09f9c1EA",
+        "startBlock": 12236595,
+        "indexed": true
+      },
+      {
+        "name": "HooksFactoryRevolving",
+        "marketType": "revolving",
+        "address": "0xbb18598f0dF5b1f039b236A6203aF640ca807893",
+        "startBlock": 12236601,
         "indexed": true
       }
     ],
@@ -316,9 +338,15 @@
         "indexed": true
       },
       {
-        "name": "Wildcat4626WrapperFactory",
+        "name": "Wildcat4626WrapperFactoryV2_5_9",
         "address": "0xF45bf6d89A34003226EbE388B0291798F534dE9F",
         "startBlock": 12170117,
+        "indexed": true
+      },
+      {
+        "name": "Wildcat4626WrapperFactory",
+        "address": "0x21017078c8f135b897D952d332FA4F29884dCccA",
+        "startBlock": 12236590,
         "indexed": true
       }
     ]

@@ -22,7 +22,8 @@ const ROLE_PROVIDER_KINDS = [
   "ERC20",
   "ERC4626_ASSETS",
   "ERC721",
-  "ERC1155"
+  "ERC1155",
+  "KYC_POLICY"
 ];
 const HOOKS_TEMPLATE_IDENTITIES = {
   OpenTerm: "OpenTermHooks",
@@ -137,7 +138,9 @@ function validateHooksTemplates(templates, context) {
   const addresses = new Set();
   templates.forEach((template, index) => {
     const itemContext = `${context}[${index}]`;
-    assertExactKeys(template, ["address", "kind", "version"], itemContext);
+    const optional = template.invalidatesDetachedCredentials === undefined ? [] : ["invalidatesDetachedCredentials"];
+    assertExactKeys(template, ["address", "kind", "version", ...optional], itemContext);
+    if (optional.length) assertBoolean(template.invalidatesDetachedCredentials, `${itemContext}.invalidatesDetachedCredentials`);
     assertAddress(template.address, `${itemContext}.address`);
     const expectedVersion = HOOKS_TEMPLATE_IDENTITIES[template.kind];
     if (!expectedVersion) {
@@ -581,14 +584,15 @@ function validateChainConfig(config, abiFamilies, options = {}) {
     `${context}.deploymentTargetsReady`
   );
 
-  const kyc = config.anchors?.kycRoleProvider;
+  const kycAnchors = ["kycRoleProvider", "kycRegistry"].filter(name => config.anchors?.[name] !== undefined);
   assertExactKeys(
     config.anchors,
-    ["archController", "sanctionsSentinel", ...(kyc === undefined ? [] : ["kycRoleProvider"])],
+    ["archController", "sanctionsSentinel", ...kycAnchors],
     `${context}.anchors`
   );
-  if (kyc !== undefined) {
-    const key = `${context}.anchors.kycRoleProvider`;
+  for (const name of kycAnchors) {
+    const kyc = config.anchors[name];
+    const key = `${context}.anchors.${name}`;
     assertExactKeys(kyc, ["address", "startBlock", "initialAdministrator", "deployTxHash"], key);
     assertNonZeroAddress(kyc.address, `${key}.address`);
     assertStartBlock(kyc.startBlock, `${key}.startBlock`);
@@ -625,8 +629,15 @@ function validateChainConfig(config, abiFamilies, options = {}) {
     (factory, itemContext) => {
       validateCommonFactory(factory, itemContext, {
         deploymentTarget: false,
-        additionalKeys: ["kind"]
+        additionalKeys: factory.kind === "KYC_POLICY" ? ["kind", "registry", "initialAdministrator"] : ["kind"]
       });
+      if (factory.kind === "KYC_POLICY") {
+        assertNonZeroAddress(factory.initialAdministrator, `${itemContext}.initialAdministrator`);
+        assertNonZeroAddress(factory.registry, `${itemContext}.registry`);
+        if (factory.registry.toLowerCase() !== config.anchors.kycRegistry?.address.toLowerCase()) {
+          fail(itemContext, "KYC policy factory must reference the configured KYC registry");
+        }
+      }
       if (!ROLE_PROVIDER_KINDS.includes(factory.kind)) {
         fail(
           `${itemContext}.kind`,
@@ -851,7 +862,7 @@ function validateChainConfig(config, abiFamilies, options = {}) {
   const addressEntries = [
     ["anchors.archController", config.anchors.archController.address],
     ["anchors.sanctionsSentinel", config.anchors.sanctionsSentinel.address],
-    ...(kyc ? [["anchors.kycRoleProvider", kyc.address]] : []),
+    ...kycAnchors.map(name => [`anchors.${name}`, config.anchors[name].address]),
     ...config.factories.map(factory => [
       `factories.${factory.label}`,
       factory.address
@@ -891,7 +902,8 @@ function validateChainConfig(config, abiFamilies, options = {}) {
   const sourceNames = new Set([
     "WildcatArchController",
     "WildcatSanctionsSentinel",
-    ...(kyc ? ["KYCRoleProvider"] : [])
+    ...(config.anchors.kycRoleProvider ? ["KYCRoleProvider"] : []),
+    ...(config.anchors.kycRegistry ? ["KYCRegistry"] : [])
   ]);
   const indexedSources = [
     ...config.factories

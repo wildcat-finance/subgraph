@@ -39,6 +39,11 @@ describe("hooks template identity", () => {
     assert.fieldEquals("HooksTemplate", id, "version", "OpenTermHooks");
     assert.fieldEquals("HooksTemplate", id, "kind", "OpenTerm");
     assert.fieldEquals("HooksTemplate", id, "abiFamily", "test");
+    assert.fieldEquals("HooksTemplate", id, "invalidatesDetachedCredentials", "false");
+    context.setString(configuredHooksTemplateContextKey(STORED_INIT_CODE), "OpenTermHooks|OpenTerm|invalidate");
+    dataSourceMock.setContext(context);
+    getOrCreateHooksTemplate(newMockEvent(), STORED_INIT_CODE, "test");
+    assert.fieldEquals("HooksTemplate", id, "invalidatesDetachedCredentials", "true");
     assert.entityCount("IndexerDiagnostic", 0);
     dataSourceMock.resetValues();
   });

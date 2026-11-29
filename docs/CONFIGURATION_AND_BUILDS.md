@@ -1,7 +1,7 @@
 # v2.5 subgraph configuration and builds
 
-The [v2.5.16 release notes](./V2_5_16_PROTOCOL_COMPATIBILITY.md) cover the
-Sepolia v2.5.9 factories, historical markets, and shared KYC provider.
+The [v2.5.17 release notes](./V2_5_17_PROTOCOL_COMPATIBILITY.md) cover the
+Sepolia v2.5.10 factory rotation, historical markets, KYC registry, and policy factory.
 The [event model](./V2_5_9_EVENT_MODEL.md) describes the v2.5 mappings.
 
 The v2.5 subgraph shares one schema and one set of mappings across chains.
@@ -67,7 +67,7 @@ exactly one target of each market kind, and select one wrapper target on chains
 where wrappers are enabled.
 
 Builds support address-pending descriptors. Deployments require
-`deploymentTargetsReady: true` and an explicit version label such as `v2.5.14`.
+`deploymentTargetsReady: true` and an explicit version label such as `v2.5.17`.
 
 ## Commands
 
@@ -110,8 +110,9 @@ blocks:
    chain descriptor with exact generation and ABI-family metadata.
    On Sepolia, pre-v2.5 hooks factories use the legacy ABI families.
    The v2.5 release factories use `hooks-v2-5` / `V2_5` / `BASE`.
-3. Keep every historical factory with markets as `indexed: true`, even if it is
-   no longer registered or deployable.
+3. Keep each previously indexed factory that deployed hooks instances, markets,
+   or wrappers. Keep wrapper factories pinned by retained markets and any v1
+   delegation target. Check deployment logs before excluding an empty generation.
 4. Mark only the new v2.5 standard, revolving, and wrapper factories as
    deployment targets, and set `deploymentTargetsReady: true`.
 5. Change compatibility aliases only when the generated binding alias and the

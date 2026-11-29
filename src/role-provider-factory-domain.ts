@@ -6,15 +6,15 @@ import {
 } from "./optional-module-context";
 import { getOrCreateRoleProviderInstance } from "./role-provider-domain";
 
-function getOrCreateRoleProviderFactory(
-  event: ethereum.Event,
+export function getOrCreateRoleProviderFactory(
+  address: Address,
   kind: string
 ): RoleProviderFactory {
-  let id = event.address.toHexString();
+  let id = address.toHexString();
   let factory = RoleProviderFactory.load(id);
   if (factory == null) {
     factory = new RoleProviderFactory(id);
-    factory.address = event.address;
+    factory.address = address;
     factory.label = "UNKNOWN";
     factory.generation = "UNKNOWN";
     factory.configuredStartBlock = BigInt.zero();
@@ -45,7 +45,7 @@ export function recordRoleProviderDeployment(
   deployer: Address,
   salt: Bytes
 ): RoleProviderInstance {
-  let factory = getOrCreateRoleProviderFactory(event, kind);
+  let factory = getOrCreateRoleProviderFactory(event.address, kind);
   let provider = getOrCreateRoleProviderInstance(providerAddress);
   provider.kind = kind;
   provider.deployer = deployer;

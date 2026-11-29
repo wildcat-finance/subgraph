@@ -105,9 +105,11 @@ export function handleAccountAccessGrantedValues(
     lenderHooksAccess.entity.canRefresh = provider.isPullProvider;
     lenderHooksAccess.entity.lastApprovalTimestamp = credentialTimestamp.toI32();
     lenderHooksAccess.entity.lastProvider = provider.id;
-    lenderHooksAccess.entity.save();
   }
-  createAccountAccessGranted(generateHooksInstanceEventId(hooks), {
+  let grantId = generateHooksInstanceEventId(hooks);
+  lenderHooksAccess.entity.lastGrant = grantId;
+  lenderHooksAccess.entity.save();
+  createAccountAccessGranted(grantId, {
     hooks: hooks.id,
     account: lenderHooksAccess.entity.id,
     blockNumber: event.block.number.toI32(),
@@ -164,6 +166,7 @@ export function handleAccountAccessRevokedValues(
   });
   lenderHooksAccess.canRefresh = false;
   lenderHooksAccess.lastProvider = null;
+  lenderHooksAccess.lastGrant = null;
   lenderHooksAccess.lastApprovalTimestamp = 0;
 
   lenderHooksAccess.save();
@@ -201,6 +204,7 @@ export function handleAccountBlockedFromDepositsValues(
   if (!lenderHooksAccess.wasCreated) {
     lenderHooksAccess.entity.canRefresh = false;
     lenderHooksAccess.entity.lastProvider = null;
+    lenderHooksAccess.entity.lastGrant = null;
     lenderHooksAccess.entity.lastApprovalTimestamp = 0;
   }
   lenderHooksAccess.entity.isBlockedFromDeposits = true;
