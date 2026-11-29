@@ -21,16 +21,20 @@ import {
   RoleProviderUpdated,
 } from "../generated/templates/CombinedHooks/CombinedHooks";
 import { AnnualInterestBipsUpdated } from "../generated/templates/WildcatMarket/WildcatMarket";
-import { HooksConfig } from "../generated/schema";
+import { HooksConfig, LenderHooksAccess } from "../generated/schema";
+import { createV25Event } from "./v2-5-test-utils";
 import {
   createHooksInstance,
   createMarket,
   generateHooksConfigId,
   generateHooksInstanceId,
+  generateLenderHooksAccessId,
   generateMarketId,
   generateRoleProviderId,
 } from "../generated/UncrashableEntityHelpers";
 import {
+  handleAccountAccessGrantedValues,
+  handleAccountAccessRevokedValues,
   handleAnnualInterestBipsReductionExecuted,
   handleAnnualInterestBipsReductionProposalCancelled,
   handleAnnualInterestBipsReductionProposed,
@@ -687,5 +691,26 @@ describe("role provider events", () => {
     assert.entityCount("RoleProviderAdded", 2);
     assert.entityCount("RoleProviderRemoved", 1);
     assert.fieldEquals("HooksInstance", hooksId, "eventIndex", "3");
+  });
+
+  test("orders a lender's grant against its provider removal in the same block", () => {
+    clearStore();
+    saveHooksInstance();
+    let noIndex = 2 ** 24 - 1;
+    let lender = Address.fromString("0x0000000000000000000000000000000000000111");
+    let id = generateLenderHooksAccessId(hooksAddress, lender);
+    let prefix = "RECORD-" + generateHooksInstanceId(hooksAddress) + "-";
+    let provider = generateRoleProviderId(hooksAddress, providerAddress);
+    handleRoleProviderAdded(createRoleProviderAddedEvent(BigInt.fromI32(120), 0, noIndex));
+    handleAccountAccessGrantedValues(createV25Event(hooksAddress, 1), providerAddress, lender, null, BigInt.fromI32(1000));
+    handleRoleProviderRemoved(createRoleProviderRemovedEvent(0, noIndex));
+    handleRoleProviderAdded(createRoleProviderAddedEvent(BigInt.fromI32(120), 0, noIndex));
+    assert.fieldEquals("LenderHooksAccess", id, "lastGrant", prefix + "1");
+    assert.fieldEquals("RoleProvider", provider, "removedEvent", prefix + "2");
+    assert.fieldEquals("RoleProvider", provider, "addedEvent", prefix + "3");
+    handleAccountAccessGrantedValues(createV25Event(hooksAddress, 4), providerAddress, lender, null, BigInt.fromI32(1000));
+    assert.fieldEquals("LenderHooksAccess", id, "lastGrant", prefix + "4");
+    handleAccountAccessRevokedValues(createV25Event(hooksAddress, 5), providerAddress, true, lender, null);
+    assert.assertTrue(LenderHooksAccess.load(id)!.lastGrant == null);
   });
 });

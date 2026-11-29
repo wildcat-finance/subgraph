@@ -33,7 +33,7 @@ test("loads and validates every supported chain descriptor", () => {
   );
 });
 
-test("selects v2.5.9 targets and keeps factories with markets", () => {
+test("selects v2.5.10 targets and keeps factories with markets", () => {
   const { configs } = loadAllChainConfigs();
   for (const config of configs) {
     if (config.network === "sepolia") continue;
@@ -46,7 +46,7 @@ test("selects v2.5.9 targets and keeps factories with markets", () => {
 
   const sepolia = configs.find(({ network }) => network === "sepolia");
   assert.equal(sepolia.deploymentTargetsReady, true);
-  assert.equal(sepolia.hooksTemplates.length, 28);
+  assert.equal(sepolia.hooksTemplates.length, 31);
   assert.deepEqual(
     [...new Set(sepolia.hooksTemplates.map(({ kind }) => kind))].sort(),
     ["FixedTerm", "OpenTerm", "PeriodicTerm"]
@@ -63,18 +63,18 @@ test("selects v2.5.9 targets and keeps factories with markets", () => {
       })),
     [
       {
-        label: "standard-v2.5.9",
+        label: "standard-v2.5.10",
         marketKind: "STANDARD",
         abiFamily: "hooks-v2-5",
-        address: "0xE967A79399C3C4dE66F0d66B3B2656e1C63C8B47",
-        startBlock: 12170120
+        address: "0xdE957747C5B2a6831C947ec0fB33031b09f9c1EA",
+        startBlock: 12236595
       },
       {
-        label: "revolving-v2.5.9",
+        label: "revolving-v2.5.10",
         marketKind: "REVOLVING",
         abiFamily: "hooks-v2-5",
-        address: "0x9d3E40508f9c9148e8529fbd81fCA75Ed4dCf13e",
-        startBlock: 12170126
+        address: "0xbb18598f0dF5b1f039b236A6203aF640ca807893",
+        startBlock: 12236601
       }
     ]
   );
@@ -88,15 +88,15 @@ test("selects v2.5.9 targets and keeps factories with markets", () => {
       })),
     [
       {
-        label: "wrapper-v2.5.9",
-        address: "0xF45bf6d89A34003226EbE388B0291798F534dE9F",
-        startBlock: 12170117
+        label: "wrapper-v2.5.10",
+        address: "0x21017078c8f135b897D952d332FA4F29884dCccA",
+        startBlock: 12236590
       }
     ]
   );
   for (const label of [
     "standard-v2.5", "revolving-v2.5", "standard-v2.5.3", "revolving-v2.5.3",
-    "standard-v2.5.4", "standard-v2.5.7", "revolving-v2.5.7"
+    "standard-v2.5.4", "standard-v2.5.7", "revolving-v2.5.7", "standard-v2.5.9"
   ]) {
     const predecessor = sepolia.factories.find(
       factory => factory.label === label
@@ -105,7 +105,7 @@ test("selects v2.5.9 targets and keeps factories with markets", () => {
     assert.equal(predecessor.deploymentTarget, false);
     assert.equal(predecessor.lifecycle, "active");
   }
-  for (const label of ["wrapper-v2.5", "wrapper-v2.5.3", "wrapper-v2.5.4", "wrapper-v2.5.7"]) {
+  for (const label of ["wrapper-v2.5", "wrapper-v2.5.3", "wrapper-v2.5.4", "wrapper-v2.5.7", "wrapper-v2.5.9"]) {
     const predecessorWrapper = sepolia.wrapperFactories.find(
       factory => factory.label === label
     );
@@ -124,7 +124,8 @@ test("selects v2.5.9 targets and keeps factories with markets", () => {
       "standard-test-2024-11-21",
       "revolving-v2.5.4",
       "standard-v2.5.5",
-      "revolving-v2.5.5"
+      "revolving-v2.5.5",
+      "revolving-v2.5.9"
     ]
   );
   assert.deepEqual(sepolia.wrapperFactories.filter(f => !f.indexed).map(f => f.label), ["wrapper-v2.5.5"]);
@@ -139,7 +140,7 @@ test("selects v2.5.9 targets and keeps factories with markets", () => {
       lifecycle: "active"
     }
   ]);
-  assert.deepEqual(sepolia.roleProviderFactories, [
+  assert.deepEqual(sepolia.roleProviderFactories.filter(factory => factory.kind === "ACCESS_LIST"), [
     {
       label: "access-list-role-provider-factory-v2.5",
       manifestName: "AccessListRoleProviderFactoryV2_5",
@@ -164,8 +165,8 @@ test("selects v2.5.9 targets and keeps factories with markets", () => {
   assert.deepEqual(sepolia.provenance, {
     kind: "protocol-factory-inventory-handoff",
     source:
-      "v2-protocol/deployments/sepolia/handoff-v2.5.9.json",
-    sha256: "e01d66142b0f42342280cccc0b86b3cbc27b690d8a0ae11cc10c04653b542fcd"
+      "v2-protocol/deployments/sepolia/handoff-v2.5.10.json",
+    sha256: "ce1f4a2dd9e9067236abd7d554130701eb3bf51cd1475acf4337a5c3f2fc3b34"
   });
 });
 
@@ -184,16 +185,16 @@ test("keeps legacy Plasma factories on the base hooked-market ABI", () => {
   }
 });
 
-test("routes Sepolia aliases to v2.5.9 factories", () => {
+test("routes Sepolia aliases to v2.5.10 factories", () => {
   const sepolia = loadChainConfig("sepolia");
   const standard = sepolia.factories.find(
-    factory => factory.label === "standard-v2.5.9"
+    factory => factory.label === "standard-v2.5.10"
   );
   const revolving = sepolia.factories.find(
-    factory => factory.label === "revolving-v2.5.9"
+    factory => factory.label === "revolving-v2.5.10"
   );
   const wrapper = sepolia.wrapperFactories.find(
-    factory => factory.label === "wrapper-v2.5.9"
+    factory => factory.label === "wrapper-v2.5.10"
   );
   assert.equal(finalHooksFactoryName(sepolia, standard), "HooksFactory");
   assert.equal(

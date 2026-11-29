@@ -63,10 +63,12 @@ export class ConfiguredHooksFactory {
 export class ConfiguredHooksTemplate {
   version: string;
   kind: string;
+  invalidatesDetachedCredentials: boolean;
 
-  constructor(version: string, kind: string) {
+  constructor(version: string, kind: string, invalidatesDetachedCredentials: boolean) {
     this.version = version;
     this.kind = kind;
+    this.invalidatesDetachedCredentials = invalidatesDetachedCredentials;
   }
 }
 
@@ -117,10 +119,10 @@ export function getConfiguredHooksTemplate(
   }
 
   let parts = context.getString(key).split("|");
-  if (parts.length != 2) {
+  if (parts.length != 2 && parts.length != 3) {
     return null;
   }
-  return new ConfiguredHooksTemplate(parts[0], parts[1]);
+  return new ConfiguredHooksTemplate(parts[0], parts[1], parts.length == 3 && parts[2] == "invalidate");
 }
 
 export function createFactoryChildContext(

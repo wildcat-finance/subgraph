@@ -8,6 +8,29 @@
   },
   {
     "type": "function",
+    "name": "acceptBorrowerTransferWithLimits",
+    "inputs": [
+      {
+        "name": "maxAnnualInterestBips",
+        "type": "uint16",
+        "internalType": "uint16"
+      },
+      {
+        "name": "maxNetDebt",
+        "type": "uint256",
+        "internalType": "uint256"
+      },
+      {
+        "name": "maxTotalDebts",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
     "name": "accruedProtocolFees",
     "inputs": [],
     "outputs": [
@@ -2049,6 +2072,11 @@
   {
     "type": "error",
     "name": "BorrowerPrincipalNotRegistered",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "BorrowerTransferLimitsExceeded",
     "inputs": []
   },
   {

@@ -14,6 +14,9 @@ const groups = {
   HooksFactory: ["HooksFactory", "HooksFactoryRevolving"],
   WildcatMarket: ["WildcatMarket", "WildcatMarketRevolving"],
   CombinedHooks: ["OpenTermHooks", "FixedTermHooks", "PeriodicTermHooks"],
+  KYCRegistry: ["KYCRegistry"],
+  KYCRoleProvider: ["KYCRoleProvider"],
+  KYCRoleProviderFactory: ["KYCRoleProviderFactory"],
 };
 function typeOf(input) {
   return input.type.startsWith("tuple")

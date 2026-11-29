@@ -211,7 +211,7 @@ function addHooksTemplateContext(dataSource, templates) {
     Object.fromEntries(
       templates.map(template => [
         hooksTemplateContextKey(template.address),
-        stringContext(`${template.version}|${template.kind}`)
+        stringContext(`${template.version}|${template.kind}${template.invalidatesDetachedCredentials ? "|invalidate" : ""}`)
       ])
     )
   );
@@ -259,7 +259,8 @@ function buildManifest(config, abiFamilies, baseManifest) {
     ERC20: "ERC20RoleProviderFactory",
     ERC4626_ASSETS: "ERC4626AssetsRoleProviderFactory",
     ERC721: "ERC721RoleProviderFactory",
-    ERC1155: "ERC1155RoleProviderFactory"
+    ERC1155: "ERC1155RoleProviderFactory",
+    KYC_POLICY: "KYCRoleProviderFactory"
   };
   const roleProviderFactoryPrototypes = Object.fromEntries(
     Object.entries(roleProviderFactoryPrototypeNames).map(([kind, name]) => [
@@ -452,16 +453,23 @@ function buildManifest(config, abiFamilies, baseManifest) {
       factory.manifestName
     );
     addOptionalModuleFactoryContext(dataSource, factory);
+    if (factory.kind === "KYC_POLICY") {
+      mergeContext(dataSource, {
+        registry: stringContext(factory.registry),
+        initialAdministrator: stringContext(factory.initialAdministrator)
+      });
+    }
     dataSources.push(dataSource);
   }
 
-  const kyc = config.anchors.kycRoleProvider;
-  if (kyc) {
-    // the KYC constructor emits no event, so a block handler records deployment.
+  for (const [anchor, name] of [["kycRoleProvider", "KYCRoleProvider"], ["kycRegistry", "KYCRegistry"]]) {
+    const kyc = config.anchors[anchor];
+    if (!kyc) continue;
+    // Both constructors can emit no events. A once handler records the initial authority.
     manifest.specVersion = "0.0.8";
     const source = configureDataSource(
-      namedEntry(prototypes, "KYCRoleProvider", "manifest base dataSources"),
-      config, kyc, "KYCRoleProvider"
+      namedEntry(prototypes, name, "manifest base dataSources"),
+      config, kyc, name
     );
     mergeContext(source, {
       initialAdministrator: stringContext(kyc.initialAdministrator),
@@ -565,6 +573,12 @@ function buildLegacyNetworkConfig(config) {
       factory => factory.label === primaryWrapperLabel
     );
     contracts.Wildcat4626WrapperFactory = addressAndStartBlock(primaryWrapper);
+  }
+  if (config.anchors.kycRegistry) {
+    contracts.KYCRegistry = addressAndStartBlock(config.anchors.kycRegistry);
+    for (const factory of config.roleProviderFactories.filter(f => f.indexed && f.kind === "KYC_POLICY")) {
+      contracts[factory.manifestName] = addressAndStartBlock(factory);
+    }
   }
 
   return {

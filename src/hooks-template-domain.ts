@@ -83,6 +83,9 @@ export function getOrCreateHooksTemplate(
     template.version = version;
     template.kind = kind;
   }
+  if (configuredTemplate != null) {
+    template.invalidatesDetachedCredentials = configuredTemplate.invalidatesDetachedCredentials;
+  }
   template.save();
 
   if (kind == "Unknown") {

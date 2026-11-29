@@ -19,6 +19,12 @@
       "startBlock": 12170140,
       "initialAdministrator": "0xCa7007a75296b532Ce1606d9e130eAa849800Ca7",
       "deployTxHash": "0xfa310fb18adbe0f578c69b092a94472e0c250408b4a4114f7eb433ce6aed3e97"
+    },
+    "kycRegistry": {
+      "address": "0x14CF89a3AB6D624236fc10B6c8148e5a845861D2",
+      "startBlock": 12236617,
+      "initialAdministrator": "0xCa7007a75296b532Ce1606d9e130eAa849800Ca7",
+      "deployTxHash": "0x65d5576514bc934f091ffe31bdb03c4fe5ae482d76a2f305ad292f3d047c7530"
     }
   },
   "hooksTemplates": [
@@ -161,6 +167,24 @@
       "address": "0x55B9dcbf87EB8C57Dd840d7332d9f443966a3767",
       "kind": "PeriodicTerm",
       "version": "PeriodicTermHooks"
+    },
+    {
+      "address": "0x9a7Cb17d6F8bb6C1782d1263D1C0b86d89C6a522",
+      "kind": "OpenTerm",
+      "version": "OpenTermHooks",
+      "invalidatesDetachedCredentials": true
+    },
+    {
+      "address": "0x26fDF481AbA0F563AE3186dBE676380c93c2193C",
+      "kind": "FixedTerm",
+      "version": "FixedTermHooks",
+      "invalidatesDetachedCredentials": true
+    },
+    {
+      "address": "0xb3670E0386908e9431BEa0D03BcD7A638410a11E",
+      "kind": "PeriodicTerm",
+      "version": "PeriodicTermHooks",
+      "invalidatesDetachedCredentials": true
     }
   ],
   "factories": [
@@ -401,7 +425,7 @@
       "address": "0xE967A79399C3C4dE66F0d66B3B2656e1C63C8B47",
       "startBlock": 12170120,
       "indexed": true,
-      "deploymentTarget": true,
+      "deploymentTarget": false,
       "lifecycle": "active"
     },
     {
@@ -412,6 +436,30 @@
       "abiFamily": "hooks-v2-5",
       "address": "0x9d3E40508f9c9148e8529fbd81fCA75Ed4dCf13e",
       "startBlock": 12170126,
+      "indexed": false,
+      "deploymentTarget": false,
+      "lifecycle": "active"
+    },
+    {
+      "label": "standard-v2.5.10",
+      "manifestName": "HooksFactoryStandardV2_5_10",
+      "marketKind": "STANDARD",
+      "generation": "v2.5.10",
+      "abiFamily": "hooks-v2-5",
+      "address": "0xdE957747C5B2a6831C947ec0fB33031b09f9c1EA",
+      "startBlock": 12236595,
+      "indexed": true,
+      "deploymentTarget": true,
+      "lifecycle": "active"
+    },
+    {
+      "label": "revolving-v2.5.10",
+      "manifestName": "HooksFactoryRevolvingV2_5_10",
+      "marketKind": "REVOLVING",
+      "generation": "v2.5.10",
+      "abiFamily": "hooks-v2-5",
+      "address": "0xbb18598f0dF5b1f039b236A6203aF640ca807893",
+      "startBlock": 12236601,
       "indexed": true,
       "deploymentTarget": true,
       "lifecycle": "active"
@@ -448,6 +496,18 @@
       "startBlock": 11831240,
       "indexed": true,
       "lifecycle": "active"
+    },
+    {
+      "label": "kyc-role-provider-factory-v2.5.10",
+      "manifestName": "KYCRoleProviderFactory",
+      "kind": "KYC_POLICY",
+      "generation": "v2.5.10",
+      "address": "0xA658f9c41a93BE2B2e75C0C759c6ee42777515E8",
+      "startBlock": 12236619,
+      "indexed": true,
+      "lifecycle": "active",
+      "registry": "0x14CF89a3AB6D624236fc10B6c8148e5a845861D2",
+      "initialAdministrator": "0xCa7007a75296b532Ce1606d9e130eAa849800Ca7"
     }
   ],
   "wrapperFactories": [
@@ -528,6 +588,16 @@
       "address": "0xF45bf6d89A34003226EbE388B0291798F534dE9F",
       "startBlock": 12170117,
       "indexed": true,
+      "deploymentTarget": false,
+      "lifecycle": "active"
+    },
+    {
+      "label": "wrapper-v2.5.10",
+      "manifestName": "Wildcat4626WrapperFactoryV2_5_10",
+      "generation": "v2.5.10",
+      "address": "0x21017078c8f135b897D952d332FA4F29884dCccA",
+      "startBlock": 12236590,
+      "indexed": true,
       "deploymentTarget": true,
       "lifecycle": "active"
     }
@@ -590,15 +660,15 @@
   },
   "compatibility": {
     "canonicalFactoryByMarketKind": {
-      "STANDARD": "standard-v2.5.9",
-      "REVOLVING": "revolving-v2.5.9"
+      "STANDARD": "standard-v2.5.10",
+      "REVOLVING": "revolving-v2.5.10"
     },
-    "primaryWrapperFactory": "wrapper-v2.5.9",
+    "primaryWrapperFactory": "wrapper-v2.5.10",
     "primaryCollateralFactory": "collateral-v1"
   },
   "provenance": {
     "kind": "protocol-factory-inventory-handoff",
-    "source": "v2-protocol/deployments/sepolia/handoff-v2.5.9.json",
-    "sha256": "e01d66142b0f42342280cccc0b86b3cbc27b690d8a0ae11cc10c04653b542fcd"
+    "source": "v2-protocol/deployments/sepolia/handoff-v2.5.10.json",
+    "sha256": "ce1f4a2dd9e9067236abd7d554130701eb3bf51cd1475acf4337a5c3f2fc3b34"
   }
 }
