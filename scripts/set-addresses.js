@@ -50,11 +50,62 @@ function buildWrapperFactoryDataSource(network, contracts) {
 `;
 }
 
+// Reuse the same ABI and mapping for each generation. Only the current pair
+// uses the unprefixed names imported by the generated event bindings.
+function buildKycDataSources(network, deployments) {
+  const validAddress = value => /^0x(?!0{40}$)[0-9a-f]{40}$/i.test(value);
+  if (
+    !Array.isArray(deployments) ||
+    deployments.filter(d => d && d.deploymentTarget === true).length !== 1
+  ) {
+    throw Error("Expected one KYC deployment target for " + network);
+  }
+  const template = fs.readFileSync(path.join(__dirname, "../kyc.template.yaml"), "utf8").trimEnd();
+  const addresses = new Set();
+  return deployments
+    .map(({ registry, factory, initialAdministrator, deploymentTarget }) => {
+      if (typeof deploymentTarget !== "boolean" || !validAddress(initialAdministrator)) {
+        throw Error("Invalid KYC deployment metadata for " + network);
+      }
+      for (const source of [registry, factory]) {
+        if (
+          !source ||
+          !validAddress(source.address) ||
+          !/^0x(?!0{64}$)[0-9a-f]{64}$/i.test(source.deployTxHash) ||
+          !Number.isSafeInteger(source.startBlock) ||
+          source.startBlock <= 0 ||
+          addresses.has(source.address.toLowerCase())
+        ) {
+          throw Error("Invalid or duplicate KYC source for " + network);
+        }
+        addresses.add(source.address.toLowerCase());
+      }
+      const values = {
+        NetworkName: network,
+        Prefix: deploymentTarget ? "" : "Legacy" + registry.startBlock,
+        initialAdministrator,
+        deploymentTarget,
+        registryAddress: registry.address,
+        registryStartBlock: registry.startBlock,
+        registryTxHash: registry.deployTxHash,
+        factoryAddress: factory.address,
+        factoryStartBlock: factory.startBlock,
+        factoryTxHash: factory.deployTxHash,
+      };
+      return template.replace(/{{(\w+)}}/g, (_, name) => {
+        if (!Object.hasOwn(values, name)) throw Error("Unknown KYC placeholder " + name);
+        return String(values[name]);
+      });
+    })
+    .join("\n");
+}
+
 function setNetworkAddresses() {
-  const { name: network, contracts } = networks[networkId];
+  const { name: network, contracts, kyc } = networks[networkId];
   let subgraph = fs
     .readFileSync(path.join(__dirname, `../${subgraphTemplateYamlName}`), "utf8")
     .replace(new RegExp(`{{NetworkName}}`, "g"), network)
+    .replace("{{KYCDataSources}}", buildKycDataSources(network, kyc))
     .replace(
       "{{Wildcat4626WrapperFactoryDataSource}}",
       buildWrapperFactoryDataSource(network, contracts)

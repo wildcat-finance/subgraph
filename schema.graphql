@@ -290,8 +290,235 @@ type KnownLenderStatus @entity {
   lenderAccount: LenderAccount # address
 }
 
+enum RoleProviderKind {
+  UNKNOWN
+  KYC_POLICY
+}
+
+# One instance per address, including providers first observed on a hooks
+# instance before their deployment is indexed.
+type RoleProviderInstance @entity {
+  id: ID!
+  address: Bytes!
+  kind: RoleProviderKind!
+  deploymentFactory: RoleProviderFactory
+  deployer: Bytes
+  deployedAtBlock: BigInt
+  deployedAtTimestamp: BigInt
+  deployedAtTransaction: Bytes
+  deployedAtLogIndex: BigInt
+  policyHash: Bytes
+  policyName: String
+  attachmentEnabled: Boolean
+  bankPolicies: [KYCBankPolicy!]! @derivedFrom(field: "provider")
+  attachments: [RoleProvider!]! @derivedFrom(field: "providerInstance")
+  events: [KYCFactoryEvent!]! @derivedFrom(field: "provider")
+}
+
+type RoleProviderFactory @entity {
+  id: ID!
+  address: Bytes!
+  kind: RoleProviderKind!
+  registry: KYCRegistry!
+  # Configured target for new deployments, independent of permissions onchain.
+  deploymentTarget: Boolean!
+  deployedAtBlock: BigInt!
+  deployedAtTransaction: Bytes!
+  administrator: Bytes!
+  pendingAdministrator: Bytes
+  slotReclamationEnabled: Boolean!
+  providers: [RoleProviderInstance!]! @derivedFrom(field: "deploymentFactory")
+  approvals: [KYCHooksFactoryApproval!]! @derivedFrom(field: "factory")
+  allowances: [KYCBorrowerAllowance!]! @derivedFrom(field: "factory")
+  authorizations: [KYCHooksAuthorization!]! @derivedFrom(field: "factory")
+  reclaims: [KYCClosedMarketReclaim!]! @derivedFrom(field: "factory")
+  events: [KYCFactoryEvent!]! @derivedFrom(field: "factory")
+}
+
+type KYCRegistry @entity {
+  id: ID!
+  administrator: Bytes!
+  pendingAdministrator: Bytes
+  deploymentTarget: Boolean!
+  deployedAtBlock: BigInt!
+  deployedAtTransaction: Bytes!
+  keepers: [KYCKeeper!]! @derivedFrom(field: "registry")
+  accounts: [KYCAccount!]! @derivedFrom(field: "registry")
+  policyFactories: [RoleProviderFactory!]! @derivedFrom(field: "registry")
+  events: [KYCRegistryEvent!]! @derivedFrom(field: "registry")
+}
+
+type KYCKeeper @entity {
+  id: ID! # registry-keeper
+  registry: KYCRegistry!
+  account: Bytes!
+  allowed: Boolean!
+}
+
+type KYCAccount @entity {
+  id: ID! # registry-account
+  registry: KYCRegistry!
+  account: Bytes!
+  registered: Boolean!
+  # Registration, removal, flag or explicit expiry changes.
+  lastChangedBlock: BigInt
+  lastChangedTimestamp: BigInt
+  banks: [KYCFlagBank!]! @derivedFrom(field: "account")
+  events: [KYCRegistryEvent!]! @derivedFrom(field: "account")
+}
+
+type KYCFlagBank @entity {
+  id: ID! # registry-account-bank
+  account: KYCAccount!
+  bank: Int!
+  flags: BigInt!
+  expiringMask: BigInt!
+  # The last BankUpdated log, including writes of unchanged flags.
+  lastKeeper: Bytes
+  lastSourceId: Int
+  lastWrittenBlock: BigInt
+  lastWrittenTimestamp: BigInt
+  # A change to flags or stored expiries. Elapsed time alone emits no log.
+  lastChangedBlock: BigInt
+  lastChangedTimestamp: BigInt
+  expiries: [KYCBitExpiry!]! @derivedFrom(field: "flagBank")
+  events: [KYCRegistryEvent!]! @derivedFrom(field: "flagBank")
+}
+
+type KYCBitExpiry @entity {
+  id: ID! # registry-account-bank-bit
+  flagBank: KYCFlagBank!
+  bit: Int!
+  expiresAt: BigInt!
+}
+
+enum KYCRegistryEventKind {
+  AdministratorTransferRequested
+  AdministratorTransferCancelled
+  AdministratorTransferred
+  KeeperUpdated
+  LenderRegistered
+  LenderRemoved
+  BankUpdated
+  BitExpiryUpdated
+}
+
+type KYCRegistryEvent @entity(immutable: true) {
+  id: ID! # transaction hash-log index
+  registry: KYCRegistry!
+  kind: KYCRegistryEventKind!
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: Bytes!
+  logIndex: BigInt!
+  account: KYCAccount
+  flagBank: KYCFlagBank
+  keeper: Bytes
+  sourceId: Int
+  previousFlags: BigInt
+  newFlags: BigInt
+  bit: Int
+  expiresAt: BigInt
+  caller: Bytes
+  allowed: Boolean
+  administrator: Bytes
+  previousPendingAdministrator: Bytes
+  pendingAdministrator: Bytes
+  newAdministrator: Bytes
+}
+
+enum KYCFactoryEventKind {
+  AdministratorTransferRequested
+  AdministratorTransferCancelled
+  AdministratorTransferred
+  HooksFactoryUpdated
+  SlotReclamationEnabledUpdated
+  RoleProviderDeployed
+  ProviderAttachmentEnabledUpdated
+  BorrowerAllowanceUpdated
+  HooksAuthorized
+  UnusedSlotsReduced
+  HooksBorrowerMigrated
+  ClosedMarketSlotReclaimed
+}
+
+type KYCFactoryEvent @entity(immutable: true) {
+  id: ID! # transaction hash-log index
+  factory: RoleProviderFactory!
+  kind: KYCFactoryEventKind!
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: Bytes!
+  logIndex: BigInt!
+  administrator: Bytes
+  previousPendingAdministrator: Bytes
+  pendingAdministrator: Bytes
+  newAdministrator: Bytes
+  provider: RoleProviderInstance
+  enabled: Boolean
+  hooksFactory: Bytes
+  hooksInstance: Bytes
+  borrower: Bytes
+  previousAllowance: BigInt
+  newAllowance: BigInt
+  previousApprovedMarketCount: BigInt
+  newApprovedMarketCount: BigInt
+  caller: Bytes
+  previousBorrower: Bytes
+  activeSlotsMoved: BigInt
+  reclaim: KYCClosedMarketReclaim
+}
+
+type KYCBankPolicy @entity(immutable: true) {
+  id: ID! # provider-bank
+  provider: RoleProviderInstance!
+  bank: Int!
+  requiredMask: BigInt!
+  forbiddenMask: BigInt!
+}
+
+type KYCHooksFactoryApproval @entity {
+  id: ID! # policy factory-hooks factory
+  factory: RoleProviderFactory!
+  hooksFactory: Bytes!
+  allowed: Boolean!
+}
+
+type KYCBorrowerAllowance @entity {
+  id: ID! # policy factory-borrower
+  factory: RoleProviderFactory!
+  borrower: Bytes!
+  allowance: BigInt!
+  usedSlots: BigInt!
+  hooks: [KYCHooksAuthorization!]! @derivedFrom(field: "borrower")
+}
+
+type KYCHooksAuthorization @entity {
+  id: ID! # policy factory-hooks instance
+  factory: RoleProviderFactory!
+  hooksFactory: Bytes!
+  hooksInstance: Bytes!
+  borrower: KYCBorrowerAllowance!
+  approvedMarketCount: BigInt!
+  reclaimedMarketCount: BigInt!
+  authorized: Boolean!
+}
+
+type KYCClosedMarketReclaim @entity(immutable: true) {
+  id: ID! # policy factory-market
+  factory: RoleProviderFactory!
+  hooksInstance: Bytes!
+  market: Bytes!
+  borrower: Bytes!
+  marketIndex: BigInt!
+  transactionHash: Bytes!
+  blockNumber: BigInt!
+  logIndex: BigInt!
+}
+
 type RoleProvider @entity {
   id: ID! # PROVIDER-hooksAddress-providerAddress
+  providerInstance: RoleProviderInstance!
   providerAddress: Bytes! # address
   hooks: HooksInstance! # address
   # version: String!

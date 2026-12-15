@@ -1,4 +1,4 @@
-specVersion: 0.0.5
+specVersion: 0.0.8
 schema:
   file: ./schema.graphql
 dataSources:
@@ -31,6 +31,244 @@ dataSources:
           handler: handleWrapperDeployed
       file: ./src/wildcat-4626-wrapper-factory.ts
 
+  - kind: ethereum
+    name: KYCRegistry
+    network: sepolia
+    context:
+      initialAdministrator:
+        type: String
+        data: "0xCa7007a75296b532Ce1606d9e130eAa849800Ca7"
+      deploymentTarget:
+        type: String
+        data: "true"
+      deployTxHash:
+        type: String
+        data: "0xd60372de18e03f6db56e1dc14c9aab825412a7cd20d1d27f5bf2b6a5fde1c3fe"
+    source:
+      address: "0xe17f4c193818ae129d09d0e8cb939b0d83c0e38a"
+      abi: KYCRegistry
+      startBlock: 12345448
+    mapping:
+      kind: ethereum/events
+      apiVersion: 0.0.7
+      language: wasm/assemblyscript
+      entities:
+        - KYCRegistry
+        - KYCKeeper
+        - KYCAccount
+        - KYCFlagBank
+        - KYCBitExpiry
+        - KYCRegistryEvent
+      abis:
+        - name: KYCRegistry
+          file: ./abis/KYCRegistry.json
+      blockHandlers:
+        - handler: handleDeployment
+          filter:
+            kind: once
+      eventHandlers:
+        - event: AdministratorTransferCancelled(indexed address,indexed address)
+          handler: handleAdministratorTransferCancelled
+        - event: AdministratorTransferRequested(indexed address,indexed address,indexed address)
+          handler: handleAdministratorTransferRequested
+        - event: AdministratorTransferred(indexed address,indexed address)
+          handler: handleAdministratorTransferred
+        - event: BankUpdated(indexed address,indexed address,indexed uint16,uint256,uint256,uint8)
+          handler: handleBankUpdated
+        - event: BitExpiryUpdated(indexed address,indexed address,indexed uint16,uint8,uint40)
+          handler: handleBitExpiryUpdated
+        - event: KeeperUpdated(indexed address,indexed address,bool)
+          handler: handleKeeperUpdated
+        - event: LenderRegistered(indexed address)
+          handler: handleLenderRegistered
+        - event: LenderRemoved(indexed address,indexed address)
+          handler: handleLenderRemoved
+      file: ./src/kyc-registry.ts
+  - kind: ethereum
+    name: KYCRoleProviderFactory
+    network: sepolia
+    context:
+      initialAdministrator:
+        type: String
+        data: "0xCa7007a75296b532Ce1606d9e130eAa849800Ca7"
+      deploymentTarget:
+        type: String
+        data: "true"
+      deployTxHash:
+        type: String
+        data: "0x00f1d2f535f2adcad702dd7a3cea17a9724da7449afe49879a83ff485b657b1d"
+      registry:
+        type: String
+        data: "0xe17f4c193818ae129d09d0e8cb939b0d83c0e38a"
+    source:
+      address: "0x47499004db143be8f18028446828d3a3526031c6"
+      abi: KYCRoleProviderFactory
+      startBlock: 12345449
+    mapping:
+      kind: ethereum/events
+      apiVersion: 0.0.7
+      language: wasm/assemblyscript
+      entities:
+        - RoleProviderFactory
+        - RoleProviderInstance
+        - KYCBankPolicy
+        - KYCHooksFactoryApproval
+        - KYCBorrowerAllowance
+        - KYCHooksAuthorization
+        - KYCClosedMarketReclaim
+        - KYCFactoryEvent
+      abis:
+        - name: KYCRoleProviderFactory
+          file: ./abis/KYCRoleProviderFactory.json
+      blockHandlers:
+        - handler: handleDeployment
+          filter:
+            kind: once
+      eventHandlers:
+        - event: AdministratorTransferCancelled(indexed address,indexed address)
+          handler: handleAdministratorTransferCancelled
+        - event: AdministratorTransferRequested(indexed address,indexed address,indexed address)
+          handler: handleAdministratorTransferRequested
+        - event: AdministratorTransferred(indexed address,indexed address)
+          handler: handleAdministratorTransferred
+        - event: BorrowerAllowanceUpdated(indexed address,indexed address,uint32,uint32)
+          handler: handleBorrowerAllowanceUpdated
+        - event: ClosedMarketSlotReclaimed(indexed address,indexed address,indexed address,uint256)
+          handler: handleClosedMarketSlotReclaimed
+        - event: HooksAuthorized(indexed address,indexed address,indexed address,uint32,uint32)
+          handler: handleHooksAuthorized
+        - event: HooksBorrowerMigrated(indexed address,indexed address,indexed address,address,uint32)
+          handler: handleHooksBorrowerMigrated
+        - event: HooksFactoryUpdated(indexed address,indexed address,bool)
+          handler: handleHooksFactoryUpdated
+        - event: ProviderAttachmentEnabledUpdated(indexed address,indexed address,bool)
+          handler: handleProviderAttachmentEnabledUpdated
+        - event: RoleProviderDeployed(indexed address,indexed bytes32,string,(uint16,uint256,uint256)[])
+          handler: handleRoleProviderDeployed
+        - event: SlotReclamationEnabledUpdated(indexed address,bool)
+          handler: handleSlotReclamationEnabledUpdated
+        - event: UnusedSlotsReduced(indexed address,indexed address,uint32,uint32)
+          handler: handleUnusedSlotsReduced
+      file: ./src/kyc-policy-factory.ts
+  - kind: ethereum
+    name: Legacy12236617KYCRegistry
+    network: sepolia
+    context:
+      initialAdministrator:
+        type: String
+        data: "0xCa7007a75296b532Ce1606d9e130eAa849800Ca7"
+      deploymentTarget:
+        type: String
+        data: "false"
+      deployTxHash:
+        type: String
+        data: "0x65d5576514bc934f091ffe31bdb03c4fe5ae482d76a2f305ad292f3d047c7530"
+    source:
+      address: "0x14cf89a3ab6d624236fc10b6c8148e5a845861d2"
+      abi: KYCRegistry
+      startBlock: 12236617
+    mapping:
+      kind: ethereum/events
+      apiVersion: 0.0.7
+      language: wasm/assemblyscript
+      entities:
+        - KYCRegistry
+        - KYCKeeper
+        - KYCAccount
+        - KYCFlagBank
+        - KYCBitExpiry
+        - KYCRegistryEvent
+      abis:
+        - name: KYCRegistry
+          file: ./abis/KYCRegistry.json
+      blockHandlers:
+        - handler: handleDeployment
+          filter:
+            kind: once
+      eventHandlers:
+        - event: AdministratorTransferCancelled(indexed address,indexed address)
+          handler: handleAdministratorTransferCancelled
+        - event: AdministratorTransferRequested(indexed address,indexed address,indexed address)
+          handler: handleAdministratorTransferRequested
+        - event: AdministratorTransferred(indexed address,indexed address)
+          handler: handleAdministratorTransferred
+        - event: BankUpdated(indexed address,indexed address,indexed uint16,uint256,uint256,uint8)
+          handler: handleBankUpdated
+        - event: BitExpiryUpdated(indexed address,indexed address,indexed uint16,uint8,uint40)
+          handler: handleBitExpiryUpdated
+        - event: KeeperUpdated(indexed address,indexed address,bool)
+          handler: handleKeeperUpdated
+        - event: LenderRegistered(indexed address)
+          handler: handleLenderRegistered
+        - event: LenderRemoved(indexed address,indexed address)
+          handler: handleLenderRemoved
+      file: ./src/kyc-registry.ts
+  - kind: ethereum
+    name: Legacy12236617KYCRoleProviderFactory
+    network: sepolia
+    context:
+      initialAdministrator:
+        type: String
+        data: "0xCa7007a75296b532Ce1606d9e130eAa849800Ca7"
+      deploymentTarget:
+        type: String
+        data: "false"
+      deployTxHash:
+        type: String
+        data: "0x37eaa0a95e8abb45606b8ee51e1b3cc688c4ac22d0f0086b499c265f6ba3a1e9"
+      registry:
+        type: String
+        data: "0x14cf89a3ab6d624236fc10b6c8148e5a845861d2"
+    source:
+      address: "0xa658f9c41a93be2b2e75c0c759c6ee42777515e8"
+      abi: KYCRoleProviderFactory
+      startBlock: 12236619
+    mapping:
+      kind: ethereum/events
+      apiVersion: 0.0.7
+      language: wasm/assemblyscript
+      entities:
+        - RoleProviderFactory
+        - RoleProviderInstance
+        - KYCBankPolicy
+        - KYCHooksFactoryApproval
+        - KYCBorrowerAllowance
+        - KYCHooksAuthorization
+        - KYCClosedMarketReclaim
+        - KYCFactoryEvent
+      abis:
+        - name: KYCRoleProviderFactory
+          file: ./abis/KYCRoleProviderFactory.json
+      blockHandlers:
+        - handler: handleDeployment
+          filter:
+            kind: once
+      eventHandlers:
+        - event: AdministratorTransferCancelled(indexed address,indexed address)
+          handler: handleAdministratorTransferCancelled
+        - event: AdministratorTransferRequested(indexed address,indexed address,indexed address)
+          handler: handleAdministratorTransferRequested
+        - event: AdministratorTransferred(indexed address,indexed address)
+          handler: handleAdministratorTransferred
+        - event: BorrowerAllowanceUpdated(indexed address,indexed address,uint32,uint32)
+          handler: handleBorrowerAllowanceUpdated
+        - event: ClosedMarketSlotReclaimed(indexed address,indexed address,indexed address,uint256)
+          handler: handleClosedMarketSlotReclaimed
+        - event: HooksAuthorized(indexed address,indexed address,indexed address,uint32,uint32)
+          handler: handleHooksAuthorized
+        - event: HooksBorrowerMigrated(indexed address,indexed address,indexed address,address,uint32)
+          handler: handleHooksBorrowerMigrated
+        - event: HooksFactoryUpdated(indexed address,indexed address,bool)
+          handler: handleHooksFactoryUpdated
+        - event: ProviderAttachmentEnabledUpdated(indexed address,indexed address,bool)
+          handler: handleProviderAttachmentEnabledUpdated
+        - event: RoleProviderDeployed(indexed address,indexed bytes32,string,(uint16,uint256,uint256)[])
+          handler: handleRoleProviderDeployed
+        - event: SlotReclamationEnabledUpdated(indexed address,bool)
+          handler: handleSlotReclamationEnabledUpdated
+        - event: UnusedSlotsReduced(indexed address,indexed address,uint32,uint32)
+          handler: handleUnusedSlotsReduced
+      file: ./src/kyc-policy-factory.ts
   - kind: ethereum
     name: WildcatMarketCollateralFactory
     network: sepolia
@@ -93,6 +331,7 @@ dataSources:
         - LenderHooksAccess
         - HooksInstance
         - RoleProvider
+        - RoleProviderInstance
         - HooksConfig
         - RoleProviderUpdated
         - RoleProviderAdded
@@ -379,6 +618,7 @@ templates:
         - LenderHooksAccess
         - HooksInstance
         - RoleProvider
+        - RoleProviderInstance
         - HooksConfig
         - RoleProviderUpdated
         - RoleProviderAdded
@@ -482,6 +722,7 @@ templates:
         - AccountUnblockedFromDeposits
         - KnownLenderStatus
         - RoleProvider
+        - RoleProviderInstance
         - RoleProviderUpdated
         - RoleProviderAdded
         - RoleProviderRemoved

@@ -1,3 +1,4 @@
+import { getOrCreateRoleProviderInstance } from "./role-provider-domain";
 import {
   Address,
   BigDecimal,
@@ -334,6 +335,7 @@ function decodeAndCreateRoleProvider(
     pushProviderIndex: pushProviderIndex,
     timeToLive: timeToLive,
     providerAddress: providerAddress,
+    providerInstance: getOrCreateRoleProviderInstance(providerAddress).id,
     addedEvent: null,
     removedEvent: null,
   });

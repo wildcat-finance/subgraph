@@ -1,6 +1,6 @@
 {
   "name": "@wildcatfi/wildcat-subgraph",
-  "version": "2.1.9",
+  "version": "2.1.10",
   "license": "UNLICENSED",
   "main": "index.js",
   "repository": "git@github.com:wildcat-finance/subgraph",
@@ -11,6 +11,8 @@
     "check:price-feed-abis": "node scripts/check-price-feed-abis.js",
     "test:deploy-args": "node scripts/deploy-args.test.js",
     "test:hinterlight-paths": "node scripts/hinterlight-paths.test.js",
+    "check:kyc-index": "node scripts/check-kyc-index.js",
+    "test:kyc-config": "node --test scripts/kyc-config.test.js",
     "test:wrapper-config": "node --test scripts/wrapper-config.test.js",
     "prebuild": "node scripts/check-price-feed-abis.js",
     "build": "graph build",

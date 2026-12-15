@@ -138,6 +138,26 @@ function createRoleProviderRemovedEvent(
 }
 
 describe("role provider events", () => {
+  test("resolves a removal missing from the deployment snapshot before reattachment", () => {
+    clearStore();
+    saveHooksInstance();
+    let missing = 2 ** 24 - 1;
+    let id = generateRoleProviderId(hooksAddress, providerAddress);
+    let address = providerAddress.toHexString();
+    handleRoleProviderRemoved(createRoleProviderRemovedEvent(0, missing));
+    assert.fieldEquals("RoleProvider", id, "providerInstance", address);
+    assert.fieldEquals("RoleProvider", id, "providerAddress", address);
+    assert.fieldEquals("RoleProvider", id, "hooks", hooksAddress.toHexString());
+    assert.fieldEquals("RoleProvider", id, "isApproved", "false");
+    assert.fieldEquals("RoleProviderInstance", address, "kind", "UNKNOWN");
+    handleRoleProviderAdded(createRoleProviderAddedEvent(BigInt.zero(), 0, missing));
+    assert.fieldEquals("RoleProvider", id, "isApproved", "true");
+    assert.entityCount("RoleProviderInstance", 1);
+    assert.entityCount("RoleProviderAdded", 1);
+    assert.entityCount("RoleProviderRemoved", 1);
+    clearStore();
+  });
+
   test("preserves max TTL and updates provider classifications", () => {
     clearStore();
     saveHooksInstance();

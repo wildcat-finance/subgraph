@@ -18,7 +18,23 @@
         "address": "0xBdf64bd7Ea91A534445d06736a0f0E2a33FfA47c",
         "startBlock": 23167811
       }
-    }
+    },
+    "kyc": [
+      {
+        "deploymentTarget": true,
+        "initialAdministrator": "0xCa7007a75296b532Ce1606d9e130eAa849800Ca7",
+        "registry": {
+          "address": "0x7f8c54c7ef1c549582fd5f616777ce528c30eb34",
+          "startBlock": 26638501,
+          "deployTxHash": "0xa06b234d4dccedae585d24ae744b7bebee75717393d91f9890f57229f73409d3"
+        },
+        "factory": {
+          "address": "0x2c985cd00c07cafc9ba47df872933e89c73e5c5f",
+          "startBlock": 26638503,
+          "deployTxHash": "0xe17ac91ffb3e5f0f8039c4b3df4d22de054229543fbef8b93a56d58df88e7748"
+        }
+      }
+    ]
   },
   "sepolia": {
     "name": "sepolia",
@@ -43,7 +59,37 @@
         "address": "0x0566Fe57682164af689f1440cb3BCEedEe3bf843",
         "startBlock": 10534112
       }
-    }
+    },
+    "kyc": [
+      {
+        "deploymentTarget": true,
+        "initialAdministrator": "0xCa7007a75296b532Ce1606d9e130eAa849800Ca7",
+        "registry": {
+          "address": "0xe17f4c193818ae129d09d0e8cb939b0d83c0e38a",
+          "startBlock": 12345448,
+          "deployTxHash": "0xd60372de18e03f6db56e1dc14c9aab825412a7cd20d1d27f5bf2b6a5fde1c3fe"
+        },
+        "factory": {
+          "address": "0x47499004db143be8f18028446828d3a3526031c6",
+          "startBlock": 12345449,
+          "deployTxHash": "0x00f1d2f535f2adcad702dd7a3cea17a9724da7449afe49879a83ff485b657b1d"
+        }
+      },
+      {
+        "deploymentTarget": false,
+        "initialAdministrator": "0xCa7007a75296b532Ce1606d9e130eAa849800Ca7",
+        "registry": {
+          "address": "0x14cf89a3ab6d624236fc10b6c8148e5a845861d2",
+          "startBlock": 12236617,
+          "deployTxHash": "0x65d5576514bc934f091ffe31bdb03c4fe5ae482d76a2f305ad292f3d047c7530"
+        },
+        "factory": {
+          "address": "0xa658f9c41a93be2b2e75c0c759c6ee42777515e8",
+          "startBlock": 12236619,
+          "deployTxHash": "0x37eaa0a95e8abb45606b8ee51e1b3cc688c4ac22d0f0086b499c265f6ba3a1e9"
+        }
+      }
+    ]
   },
   "plasma-testnet": {
     "name": "plasma-testnet",
@@ -60,7 +106,23 @@
         "address": "0x5Ad00b665eA71E27628D75102B1497CC75E531FB",
         "startBlock": 2994816
       }
-    }
+    },
+    "kyc": [
+      {
+        "deploymentTarget": true,
+        "initialAdministrator": "0xCa7007a75296b532Ce1606d9e130eAa849800Ca7",
+        "registry": {
+          "address": "0x5f82bff12dff736055a0e1841996e31a7a6b5fc3",
+          "startBlock": 41531011,
+          "deployTxHash": "0x6b5d3c8abf95978cd7b6e72e86df921dfae89d2b6df9a8d60e72342d4e486959"
+        },
+        "factory": {
+          "address": "0x95a68702fe2e413a2e007b7cd79be0680ecc2fc8",
+          "startBlock": 41531014,
+          "deployTxHash": "0xe3c893f5d1cbfec9b8d11f69e39803d8a2fd253d585c31bf73ceb755ed585838"
+        }
+      }
+    ]
   },
   "plasma-mainnet": {
     "name": "plasma-mainnet",
@@ -77,6 +139,22 @@
         "address": "0xB46bae25AC6D23148531ed1853a8881FD842E517",
         "startBlock": 1989742
       }
-    }
+    },
+    "kyc": [
+      {
+        "deploymentTarget": true,
+        "initialAdministrator": "0xCa7007a75296b532Ce1606d9e130eAa849800Ca7",
+        "registry": {
+          "address": "0x5f82bff12dff736055a0e1841996e31a7a6b5fc3",
+          "startBlock": 40393631,
+          "deployTxHash": "0xe727ec91c11fd91e8f71dc4626591f24bf3ed982b5e82af1c1ea82ee21b74135"
+        },
+        "factory": {
+          "address": "0x95a68702fe2e413a2e007b7cd79be0680ecc2fc8",
+          "startBlock": 40393635,
+          "deployTxHash": "0x01634bc1c31815f108cb282e43abaf434b0d3d4e1a4d6da38e2fcd157aa56ae0"
+        }
+      }
+    ]
   }
 }

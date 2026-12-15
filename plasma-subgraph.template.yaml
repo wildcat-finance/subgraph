@@ -1,8 +1,9 @@
-specVersion: 0.0.5
+specVersion: 0.0.8
 schema:
   file: ./schema.graphql
 dataSources:
 {{Wildcat4626WrapperFactoryDataSource}}
+{{KYCDataSources}}
   - kind: ethereum
     name: HooksFactory
     network: {{NetworkName}}
@@ -20,6 +21,7 @@ dataSources:
         - LenderHooksAccess
         - HooksInstance
         - RoleProvider
+        - RoleProviderInstance
         - HooksConfig
         - RoleProviderUpdated
         - RoleProviderAdded
@@ -272,6 +274,7 @@ templates:
         - LenderHooksAccess
         - HooksInstance
         - RoleProvider
+        - RoleProviderInstance
         - HooksConfig
         - RoleProviderUpdated
         - RoleProviderAdded
@@ -375,6 +378,7 @@ templates:
         - AccountUnblockedFromDeposits
         - KnownLenderStatus
         - RoleProvider
+        - RoleProviderInstance
         - RoleProviderUpdated
         - RoleProviderAdded
         - RoleProviderRemoved
