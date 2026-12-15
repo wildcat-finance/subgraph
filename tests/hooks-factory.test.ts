@@ -142,6 +142,10 @@ describe("hooks factory role provider decoding", () => {
     let borrowerProviderId = generateRoleProviderId(hooksInstance, borrower);
 
     assert.fieldEquals("HooksInstance", hooksInstanceId, "eventIndex", "2");
+    assert.fieldEquals("RoleProvider", pullProviderId, "providerInstance", pullProvider.toHexString());
+    assert.fieldEquals("RoleProvider", borrowerProviderId, "providerInstance", borrower.toHexString());
+    assert.fieldEquals("RoleProviderInstance", pullProvider.toHexString(), "kind", "UNKNOWN");
+    assert.entityCount("RoleProviderInstance", 2);
     assert.fieldEquals("RoleProvider", pullProviderId, "timeToLive", "60");
     assert.fieldEquals("RoleProvider", pullProviderId, "isPullProvider", "true");
     assert.fieldEquals("RoleProvider", pullProviderId, "pullProviderIndex", "1");

@@ -13,6 +13,7 @@ test("wrapper source is configured for mainnet and omitted on other networks", (
     for (const name of [
       "scripts/set-addresses.js", "networks.json", "subgraph.template.yaml",
       "plasma-subgraph.template.yaml", "uncrashable-config.template.yaml",
+      "kyc.template.yaml",
       "network-specific-abis", "abis", "src/hooks-factory.ts",
     ]) {
       fs.cpSync(path.join(root, name), path.join(fixture, name), { recursive: true });

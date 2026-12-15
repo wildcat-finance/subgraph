@@ -1,3 +1,4 @@
+import { getOrCreateRoleProviderInstance } from "./role-provider-domain";
 import { generateMarketEventId } from "./utils";
 import {
   createAccountAccessGranted,
@@ -10,6 +11,7 @@ import {
   createHooksNameUpdated,
   createKnownLenderStatus,
   createMinimumDepositUpdated,
+  createRoleProvider,
   createRoleProviderAdded,
   createRoleProviderRemoved,
   createRoleProviderUpdated,
@@ -25,10 +27,8 @@ import {
   getLenderHooksAccess,
   getMarket,
   getOrInitializeLenderHooksAccess,
-  getOrInitializeRoleProvider,
-  getRoleProvider,
 } from "../generated/UncrashableEntityHelpers";
-import { HooksInstance, Market } from "../generated/schema";
+import { HooksInstance, Market, RoleProvider } from "../generated/schema";
 import {
   CombinedHooks as CombinedHooksContract,
   AccountAccessGranted as AccountAccessGrantedEvent,
@@ -48,7 +48,7 @@ import {
   FixedTermUpdated as FixedTermUpdatedEvent,
   NameUpdated as NameUpdatedEvent,
 } from "../generated/templates/CombinedHooks/CombinedHooks";
-import { BigInt, log } from "@graphprotocol/graph-ts";
+import { Address, BigInt, log } from "@graphprotocol/graph-ts";
 function generateHooksInstanceEventId(hooks: HooksInstance): string {
   return "RECORD" + "-" + hooks.id + "-" + hooks.eventIndex.toString();
 }
@@ -57,9 +57,7 @@ export function handleAccountAccessGranted(
   event: AccountAccessGrantedEvent
 ): void {
   let hooks = getHooksInstance(generateHooksInstanceId(event.address));
-  let provider = getRoleProvider(
-    generateRoleProviderId(event.address, event.params.providerAddress)
-  );
+  let provider = getAttachment(event.address, event.params.providerAddress);
   let lenderHooksAccess = getOrInitializeLenderHooksAccess(
     generateLenderHooksAccessId(event.address, event.params.accountAddress),
     {
@@ -268,51 +266,68 @@ export function handleFixedTermUpdated(event: FixedTermUpdatedEvent): void {
   }
 }
 
+// The snapshot at the end of the deployment block can omit a provider
+// removed in that block. A later log still identifies both ends of the link.
+function getAttachment(hooks: Address, address: Address): RoleProvider {
+  let id = generateRoleProviderId(hooks, address);
+  let existing = RoleProvider.load(id);
+  if (existing != null) return existing;
+  return createRoleProvider(id, {
+    hooks: generateHooksInstanceId(hooks),
+    providerAddress: address,
+    providerInstance: getOrCreateRoleProviderInstance(address).id,
+    timeToLive: BigInt.zero(),
+    isPullProvider: false,
+    pullProviderIndex: 0,
+    isPushProvider: false,
+    pushProviderIndex: 0,
+    isApproved: false,
+    addedEvent: null,
+    removedEvent: null,
+  });
+}
+
+function setProviderTerms(
+  provider: RoleProvider,
+  timeToLive: BigInt,
+  pullIndex: i32,
+  pushIndex: i32
+): void {
+  let nullProviderIndex = 2 ** 24 - 1;
+  provider.timeToLive = timeToLive;
+  provider.isPullProvider = pullIndex != nullProviderIndex;
+  provider.pullProviderIndex = pullIndex;
+  provider.isPushProvider = pushIndex != nullProviderIndex;
+  provider.pushProviderIndex = pushIndex;
+  provider.isApproved = true;
+}
+
 export function handleRoleProviderAdded(event: RoleProviderAddedEvent): void {
   let hooks = getHooksInstance(generateHooksInstanceId(event.address));
-  let nullProviderIndex = 2 ** 24 - 1;
-  let roleProvider = getOrInitializeRoleProvider(
-    generateRoleProviderId(event.address, event.params.providerAddress),
-    {
-      hooks: hooks.id,
-      timeToLive: event.params.timeToLive,
-      isPullProvider: event.params.pullProviderIndex != nullProviderIndex,
-      pullProviderIndex: event.params.pullProviderIndex,
-      providerAddress: event.params.providerAddress,
-      isPushProvider: event.params.pushProviderIndex != nullProviderIndex,
-      pushProviderIndex: event.params.pushProviderIndex,
-      isApproved: true,
-      addedEvent: null,
-      removedEvent: null,
-    }
+  let roleProvider = getAttachment(event.address, event.params.providerAddress);
+  setProviderTerms(
+    roleProvider,
+    event.params.timeToLive,
+    event.params.pullProviderIndex,
+    event.params.pushProviderIndex
   );
-  if (!roleProvider.wasCreated) {
-    roleProvider.entity.timeToLive = event.params.timeToLive;
-    roleProvider.entity.isPullProvider =
-      event.params.pullProviderIndex != nullProviderIndex;
-    roleProvider.entity.pullProviderIndex = event.params.pullProviderIndex;
-    roleProvider.entity.isPushProvider =
-      event.params.pushProviderIndex != nullProviderIndex;
-    roleProvider.entity.pushProviderIndex = event.params.pushProviderIndex;
-    roleProvider.entity.isApproved = true;
-  }
   let roleProviderAddedId = generateHooksInstanceEventId(hooks);
   createRoleProviderAdded(roleProviderAddedId, {
     hooks: hooks.id,
-    isPullProvider: roleProvider.entity.isPullProvider,
-    pullProviderIndex: roleProvider.entity.pullProviderIndex,
-    isPushProvider: roleProvider.entity.isPushProvider,
-    pushProviderIndex: roleProvider.entity.pushProviderIndex,
-    provider: roleProvider.entity.id,
+    isPullProvider: roleProvider.isPullProvider,
+    pullProviderIndex: roleProvider.pullProviderIndex,
+    isPushProvider: roleProvider.isPushProvider,
+    pushProviderIndex: roleProvider.pushProviderIndex,
+    provider: roleProvider.id,
     blockNumber: event.block.number.toI32(),
     transactionHash: event.transaction.hash,
     blockLogIndex: event.logIndex.toI32(),
     blockTimestamp: event.block.timestamp.toI32(),
     eventIndex: hooks.eventIndex,
-    timeToLive: roleProvider.entity.timeToLive,
+    timeToLive: roleProvider.timeToLive,
   });
-  roleProvider.entity.addedEvent = roleProviderAddedId;
-  roleProvider.entity.save();
+  roleProvider.addedEvent = roleProviderAddedId;
+  roleProvider.save();
   hooks.eventIndex = hooks.eventIndex + 1;
   hooks.save();
 }
@@ -321,9 +336,7 @@ export function handleRoleProviderRemoved(
   event: RoleProviderRemovedEvent
 ): void {
   let hooks = getHooksInstance(generateHooksInstanceId(event.address));
-  let roleProvider = getRoleProvider(
-    generateRoleProviderId(event.address, event.params.providerAddress)
-  );
+  let roleProvider = getAttachment(event.address, event.params.providerAddress);
 
   let roleProviderRemovedId = generateHooksInstanceEventId(hooks);
   createRoleProviderRemoved(roleProviderRemovedId, {
@@ -352,18 +365,14 @@ export function handleRoleProviderUpdated(
   event: RoleProviderUpdatedEvent
 ): void {
   let hooks = getHooksInstance(generateHooksInstanceId(event.address));
-  let roleProvider = getRoleProvider(
-    generateRoleProviderId(event.address, event.params.providerAddress)
-  );
+  let roleProvider = getAttachment(event.address, event.params.providerAddress);
 
-  let nullProviderIndex = 2 ** 24 - 1;
-  roleProvider.pullProviderIndex = event.params.pullProviderIndex;
-  roleProvider.pushProviderIndex = event.params.pushProviderIndex;
-  roleProvider.timeToLive = event.params.timeToLive;
-  roleProvider.isPullProvider =
-    roleProvider.pullProviderIndex != nullProviderIndex;
-  roleProvider.isPushProvider =
-    roleProvider.pushProviderIndex != nullProviderIndex;
+  setProviderTerms(
+    roleProvider,
+    event.params.timeToLive,
+    event.params.pullProviderIndex,
+    event.params.pushProviderIndex
+  );
   roleProvider.save();
 
   createRoleProviderUpdated(generateHooksInstanceEventId(hooks), {

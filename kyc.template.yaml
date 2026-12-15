@@ -1,0 +1,119 @@
+  - kind: ethereum
+    name: {{Prefix}}KYCRegistry
+    network: {{NetworkName}}
+    context:
+      initialAdministrator:
+        type: String
+        data: "{{initialAdministrator}}"
+      deploymentTarget:
+        type: String
+        data: "{{deploymentTarget}}"
+      deployTxHash:
+        type: String
+        data: "{{registryTxHash}}"
+    source:
+      address: "{{registryAddress}}"
+      abi: KYCRegistry
+      startBlock: {{registryStartBlock}}
+    mapping:
+      kind: ethereum/events
+      apiVersion: 0.0.7
+      language: wasm/assemblyscript
+      entities:
+        - KYCRegistry
+        - KYCKeeper
+        - KYCAccount
+        - KYCFlagBank
+        - KYCBitExpiry
+        - KYCRegistryEvent
+      abis:
+        - name: KYCRegistry
+          file: ./abis/KYCRegistry.json
+      blockHandlers:
+        - handler: handleDeployment
+          filter:
+            kind: once
+      eventHandlers:
+        - event: AdministratorTransferCancelled(indexed address,indexed address)
+          handler: handleAdministratorTransferCancelled
+        - event: AdministratorTransferRequested(indexed address,indexed address,indexed address)
+          handler: handleAdministratorTransferRequested
+        - event: AdministratorTransferred(indexed address,indexed address)
+          handler: handleAdministratorTransferred
+        - event: BankUpdated(indexed address,indexed address,indexed uint16,uint256,uint256,uint8)
+          handler: handleBankUpdated
+        - event: BitExpiryUpdated(indexed address,indexed address,indexed uint16,uint8,uint40)
+          handler: handleBitExpiryUpdated
+        - event: KeeperUpdated(indexed address,indexed address,bool)
+          handler: handleKeeperUpdated
+        - event: LenderRegistered(indexed address)
+          handler: handleLenderRegistered
+        - event: LenderRemoved(indexed address,indexed address)
+          handler: handleLenderRemoved
+      file: ./src/kyc-registry.ts
+  - kind: ethereum
+    name: {{Prefix}}KYCRoleProviderFactory
+    network: {{NetworkName}}
+    context:
+      initialAdministrator:
+        type: String
+        data: "{{initialAdministrator}}"
+      deploymentTarget:
+        type: String
+        data: "{{deploymentTarget}}"
+      deployTxHash:
+        type: String
+        data: "{{factoryTxHash}}"
+      registry:
+        type: String
+        data: "{{registryAddress}}"
+    source:
+      address: "{{factoryAddress}}"
+      abi: KYCRoleProviderFactory
+      startBlock: {{factoryStartBlock}}
+    mapping:
+      kind: ethereum/events
+      apiVersion: 0.0.7
+      language: wasm/assemblyscript
+      entities:
+        - RoleProviderFactory
+        - RoleProviderInstance
+        - KYCBankPolicy
+        - KYCHooksFactoryApproval
+        - KYCBorrowerAllowance
+        - KYCHooksAuthorization
+        - KYCClosedMarketReclaim
+        - KYCFactoryEvent
+      abis:
+        - name: KYCRoleProviderFactory
+          file: ./abis/KYCRoleProviderFactory.json
+      blockHandlers:
+        - handler: handleDeployment
+          filter:
+            kind: once
+      eventHandlers:
+        - event: AdministratorTransferCancelled(indexed address,indexed address)
+          handler: handleAdministratorTransferCancelled
+        - event: AdministratorTransferRequested(indexed address,indexed address,indexed address)
+          handler: handleAdministratorTransferRequested
+        - event: AdministratorTransferred(indexed address,indexed address)
+          handler: handleAdministratorTransferred
+        - event: BorrowerAllowanceUpdated(indexed address,indexed address,uint32,uint32)
+          handler: handleBorrowerAllowanceUpdated
+        - event: ClosedMarketSlotReclaimed(indexed address,indexed address,indexed address,uint256)
+          handler: handleClosedMarketSlotReclaimed
+        - event: HooksAuthorized(indexed address,indexed address,indexed address,uint32,uint32)
+          handler: handleHooksAuthorized
+        - event: HooksBorrowerMigrated(indexed address,indexed address,indexed address,address,uint32)
+          handler: handleHooksBorrowerMigrated
+        - event: HooksFactoryUpdated(indexed address,indexed address,bool)
+          handler: handleHooksFactoryUpdated
+        - event: ProviderAttachmentEnabledUpdated(indexed address,indexed address,bool)
+          handler: handleProviderAttachmentEnabledUpdated
+        - event: RoleProviderDeployed(indexed address,indexed bytes32,string,(uint16,uint256,uint256)[])
+          handler: handleRoleProviderDeployed
+        - event: SlotReclamationEnabledUpdated(indexed address,bool)
+          handler: handleSlotReclamationEnabledUpdated
+        - event: UnusedSlotsReduced(indexed address,indexed address,uint32,uint32)
+          handler: handleUnusedSlotsReduced
+      file: ./src/kyc-policy-factory.ts
