@@ -90,8 +90,9 @@ test("renders Sepolia historical factories, canonical aliases, mappings, and ABI
       "Wildcat4626WrapperFactoryV2_5_4",
       "Wildcat4626WrapperFactoryV2_5_7",
       "Wildcat4626WrapperFactoryV2_5_9",
+      "Wildcat4626WrapperFactoryV2_5_10",
       "Wildcat4626WrapperFactory",
-      "HooksFactoryStandardV2_5_10",
+      "HooksFactoryStandardV2_5_12",
       "HooksFactory",
       "HooksFactoryStandardV2_1",
       "HooksFactoryRevolvingPreview20260424",
@@ -105,21 +106,28 @@ test("renders Sepolia historical factories, canonical aliases, mappings, and ABI
       "HooksFactoryStandardV2_5_7",
       "HooksFactoryRevolvingV2_5_7",
       "HooksFactoryStandardV2_5_9",
+      "HooksFactoryStandardV2_5_10",
+      "HooksFactoryRevolvingV2_5_10",
       "HooksFactoryRevolving",
       "WildcatBorrowerIdentityRegistryV2_5",
+      "WildcatBorrowerIdentityRegistryV2_5_12",
       "AccessListRoleProviderFactoryV2_5",
       "AccessListRoleProviderFactoryV2_5_5",
+      "KYCRoleProviderFactoryV2_5_10",
       "KYCRoleProviderFactory",
+      "AccessListRoleProviderFactoryV2_5_12",
       "KYCRoleProvider",
       "KYCRegistry",
+      "KYCRegistryAt12236617",
       "WildcatArchController",
-      "WildcatSanctionsSentinel"
+      "WildcatSanctionsSentinel",
+      "WildcatSanctionsSentinelAt4796511"
     ]
   );
   const legacyTypeAnchor = sourceByName(manifest, "HooksFactory");
   const standardFactory = sourceByName(
     manifest,
-    "HooksFactoryStandardV2_5_10"
+    "HooksFactoryStandardV2_5_12"
   );
   const revolvingFactory = sourceByName(manifest, "HooksFactoryRevolving");
   assert.equal(
@@ -147,11 +155,11 @@ test("renders Sepolia historical factories, canonical aliases, mappings, and ABI
   );
   assert.equal(
     abiPath(standardFactory.mapping, "HooksFactory"),
-    "./abis/v2.5/HooksFactory.json"
+    "./abis/v2.5.12/HooksFactory.json"
   );
   assert.equal(
     contextData(standardFactory, standardFactory.source.address),
-    "STANDARD|v2.5.10|hooks-v2-5|V2_5|BASE|12236595|true|true|ACTIVE|standard-v2.5.10|0xC003f20F2642c76B81e5e1620c6D8cdEE826408f"
+    "STANDARD|v2.5.12|hooks-v2-5-units|V2_5|BASE|12394636|true|true|ACTIVE|standard-v2.5.12|0xC003f20F2642c76B81e5e1620c6D8cdEE826408f"
   );
   assert.deepEqual(
     Object.keys(standardFactory.context).filter(key =>
@@ -169,7 +177,7 @@ test("renders Sepolia historical factories, canonical aliases, mappings, and ABI
     Object.keys(standardFactory.context).filter(key =>
       key.startsWith("hooksTemplate_")
     ).length,
-    31
+    34
   );
   assert.equal(standardFactory.context.pricingMode.data, "SYNTHETIC_TESTNET");
   assert.match(
@@ -184,7 +192,7 @@ test("renders Sepolia historical factories, canonical aliases, mappings, and ABI
     Object.keys(
       sourceByName(manifest, "WildcatArchController").context
     ).filter(key => key.startsWith("hooksFactory_")).length,
-    23
+    25
   );
   assert.equal(
     sourceByName(manifest, "HooksFactoryRevolving_20260419_233246"),
@@ -193,16 +201,16 @@ test("renders Sepolia historical factories, canonical aliases, mappings, and ABI
   const wrapperFactory = sourceByName(manifest, "Wildcat4626WrapperFactory");
   assert.equal(
     wrapperFactory.source.address,
-    "0x21017078c8f135b897D952d332FA4F29884dCccA"
+    "0xA3E98501daF81CA7E900219aF260eF9370c9bc91"
   );
-  assert.equal(wrapperFactory.source.startBlock, 12236590);
+  assert.equal(wrapperFactory.source.startBlock, 12394632);
   assert.equal(
     wrapperFactory.context.moduleFactoryLabel.data,
-    "wrapper-v2.5.10"
+    "wrapper-v2.5.12"
   );
   assert.equal(
     wrapperFactory.context.moduleFactoryGeneration.data,
-    "v2.5.10"
+    "v2.5.12"
   );
   assert.equal(wrapperFactory.context.moduleFactoryIndexed.data, "true");
   assert.equal(
@@ -361,27 +369,39 @@ test("indexes KYC from its deployment block", () => {
   assert.equal(sourceByName(renderOutputs("mainnet").manifest, "KYCRoleProvider"), undefined);
 });
 
-test("replays both KYC v2 constructors and every registry and factory event on Sepolia", () => {
-  const { config, manifest } = renderOutputs("sepolia");
-  const registry = sourceByName(manifest, "KYCRegistry");
-  const factory = sourceByName(manifest, "KYCRoleProviderFactory");
-  assert.equal(registry.source.address, "0x14CF89a3AB6D624236fc10B6c8148e5a845861D2");
-  assert.equal(registry.source.startBlock, 12236617);
-  assert.equal(factory.source.address, "0xA658f9c41a93BE2B2e75C0C759c6ee42777515E8");
-  assert.equal(factory.source.startBlock, 12236619);
-  assert.equal(factory.context.registry.data, registry.source.address);
-  assert.equal(registry.context.deployTxHash.data, "0x65d5576514bc934f091ffe31bdb03c4fe5ae482d76a2f305ad292f3d047c7530");
-  for (const source of [registry, factory]) {
-    const abi = require(`../abis/v2.5/${source.name}.json`);
-    const events = abi.filter(entry => entry.type === "event").map(entry => entry.name).sort();
-    assert.deepEqual(source.mapping.eventHandlers.map(item => item.event.split("(")[0]).sort(), events);
-    assert.deepEqual(source.mapping.blockHandlers, [{ handler: "handleDeployment", filter: { kind: "once" } }]);
-    assert.equal(source.context.initialAdministrator.data, "0xCa7007a75296b532Ce1606d9e130eAa849800Ca7");
-    assert.equal(sourceByName(renderOutputs("mainnet").manifest, source.name), undefined);
-    assert.deepEqual(buildLegacyNetworks([config]).sepolia.contracts[source.name], {
-      address: source.source.address, startBlock: source.source.startBlock
-    });
+test("replays all KYC registry and policy factory generations from deployment", () => {
+  for (const network of ["mainnet", "plasma-mainnet", "plasma-testnet", "sepolia"]) {
+    const { config, manifest } = renderOutputs(network);
+    const pairs = config.roleProviderFactories.filter(f => f.kind === "KYC_POLICY");
+    assert.equal(pairs.length, network === "sepolia" ? 2 : 1);
+    for (const pair of pairs) {
+      const registry = sourceByAddress(manifest, pair.registry);
+      const factory = sourceByAddress(manifest, pair.address);
+      assert.equal(factory.context.registry.data, registry.source.address);
+      for (const source of [registry, factory]) {
+        const abi = require(`../abis/v2.5/${source.source.abi}.json`);
+        const events = abi.filter(entry => entry.type === "event").map(entry => entry.name).sort();
+        assert.deepEqual(source.mapping.eventHandlers.map(item => item.event.split("(")[0]).sort(), events);
+        assert.deepEqual(source.mapping.blockHandlers, [{ handler: "handleDeployment", filter: { kind: "once" } }]);
+        assert.equal(source.context.initialAdministrator.data, "0xCa7007a75296b532Ce1606d9e130eAa849800Ca7");
+        assert.equal(source.context.deploymentTarget.data, String(pair.deploymentTarget));
+        assert.match(source.context.deployTxHash.data, /^0x[0-9a-f]{64}$/);
+        if (pair.deploymentTarget) {
+          assert.deepEqual(buildLegacyNetworks([config])[network].contracts[source.name], {
+            address: source.source.address, startBlock: source.source.startBlock
+          });
+        }
+      }
+    }
   }
+  const { manifest } = renderOutputs("sepolia");
+  const factory = sourceByName(manifest, "KYCRoleProviderFactory");
+  assert.equal(sourceByName(manifest, "KYCRegistry").source.startBlock, 12345448);
+  assert.equal(factory.source.startBlock, 12345449);
+  const prior = sourceByName(manifest, "KYCRegistryAt12236617");
+  assert.equal(prior.source.address, "0x14CF89a3AB6D624236fc10B6c8148e5a845861D2");
+  assert.equal(prior.context.deployTxHash.data, "0x65d5576514bc934f091ffe31bdb03c4fe5ae482d76a2f305ad292f3d047c7530");
+  assert.equal(sourceByName(manifest, "KYCRoleProviderFactoryV2_5_10").source.startBlock, 12236619);
   const legacy = sourceByName(manifest, "KYCRoleProvider");
   assert.equal(abiPath(legacy.mapping, "KYCRoleProvider"), "./abis/v2.5.9/KYCRoleProvider.json");
   assert.ok(factory.mapping.eventHandlers.some(item => item.event ===
@@ -395,19 +415,12 @@ test("feature flags remove unsupported Plasma sources without changing the core 
   const mainnet = renderOutputs("mainnet").manifest;
   const plasma = renderOutputs("plasma-mainnet").manifest;
 
-  assert.deepEqual(
-    plasma.dataSources.map(source => source.name),
-    ["HooksFactory", "WildcatArchController", "WildcatSanctionsSentinel"]
-  );
+  assert.ok(sourceByName(plasma, "Wildcat4626WrapperFactory"));
+  assert.equal(sourceByName(plasma, "WildcatMarketCollateralFactory"), undefined);
   assert.deepEqual(
     plasma.templates.map(template => template.name),
-    mainnet.templates
-      .map(template => template.name)
-      .filter(
-        name =>
-          name !== "SimpleMarketCollateralMultiParty" &&
-          name !== "Wildcat4626Wrapper"
-      )
+    mainnet.templates.map(template => template.name)
+      .filter(name => name !== "SimpleMarketCollateralMultiParty")
   );
   assert.deepEqual(plasma.schema, mainnet.schema);
 });
@@ -417,22 +430,22 @@ test("legacy networks projection retains all inventory entries but aliases only 
   const networks = buildLegacyNetworks(configs);
   const sepolia = networks.sepolia;
 
-  assert.equal(sepolia.hooksFactories.length, 23);
+  assert.equal(sepolia.hooksFactories.length, 25);
   assert.equal(
     sepolia.hooksFactories.filter(factory => factory.indexed).length,
-    15
+    17
   );
   assert.equal(
     sepolia.contracts.HooksFactory.address,
-    "0xdE957747C5B2a6831C947ec0fB33031b09f9c1EA"
+    "0x390a76B321cC037762f2767D5596CB0967243D42"
   );
   assert.equal(
     sepolia.contracts.HooksFactoryRevolving.address,
-    "0xbb18598f0dF5b1f039b236A6203aF640ca807893"
+    "0xcd51758B17B37ec667dc204E4Ad572AA47a97100"
   );
   assert.equal(
     sepolia.contracts.Wildcat4626WrapperFactory.address,
-    "0x21017078c8f135b897D952d332FA4F29884dCccA"
+    "0xA3E98501daF81CA7E900219aF260eF9370c9bc91"
   );
   assert.equal(
     sepolia.hooksFactories.find(
@@ -455,7 +468,7 @@ test("deployment-target changes do not alter current compatibility aliases", () 
   const config = loadChainConfig("sepolia", { abiFamilies });
   const modified = JSON.parse(JSON.stringify(config));
   modified.factories.find(
-    factory => factory.label === "standard-v2.5.10"
+    factory => factory.label === "standard-v2.5.12"
   ).deploymentTarget = false;
   modified.factories.find(
     factory => factory.label === "standard-v2"
@@ -463,8 +476,8 @@ test("deployment-target changes do not alter current compatibility aliases", () 
 
   const manifest = buildManifest(modified, abiFamilies, base);
   assert.equal(
-    sourceByName(manifest, "HooksFactoryStandardV2_5_10").source.address,
-    config.factories.find(factory => factory.label === "standard-v2.5.10")
+    sourceByName(manifest, "HooksFactoryStandardV2_5_12").source.address,
+    config.factories.find(factory => factory.label === "standard-v2.5.12")
       .address
   );
   const standardTarget = modified.factories.find(
@@ -511,7 +524,7 @@ test("selects the hard-cut mappings from the deployment ABI family", () => {
   const manifest = buildManifest(modified, abiFamilies, base);
   const legacyTypeAnchor = sourceByName(manifest, "HooksFactory");
   const standardSource = sourceByName(manifest, "HooksFactoryStandardV2_5_10");
-  const revolvingSource = sourceByName(manifest, "HooksFactoryRevolving");
+  const revolvingSource = sourceByName(manifest, "HooksFactoryRevolvingV2_5_10");
   assert.equal(legacyTypeAnchor.mapping.file, "./src/hooks-factory.ts");
   assert.equal(
     abiPath(legacyTypeAnchor.mapping, "HooksFactory"),
@@ -617,14 +630,14 @@ test("keeps a HooksFactory type anchor on a v2.5-only chain", () => {
   const modified = JSON.parse(JSON.stringify(config));
   for (const factory of modified.factories) {
     factory.indexed =
-      factory.label === "standard-v2.5.10" ||
-      factory.label === "revolving-v2.5.10";
+      factory.label === "standard-v2.5.12" ||
+      factory.label === "revolving-v2.5.12";
   }
   const standard = modified.factories.find(
-    factory => factory.label === "standard-v2.5.10"
+    factory => factory.label === "standard-v2.5.12"
   );
   const revolving = modified.factories.find(
-    factory => factory.label === "revolving-v2.5.10"
+    factory => factory.label === "revolving-v2.5.12"
   );
   standard.abiFamily = "hooks-v2-5";
   revolving.abiFamily = "hooks-v2-5";
@@ -655,4 +668,35 @@ test("renders the uncrashable network selection structurally", () => {
   assert.deepEqual(generated.networkConfig.entityIdPrefixes[0].networks, [
     "plasma-testnet"
   ]);
+});
+
+test("selects event topics per factory and keeps both sentinel addresses on every chain", () => {
+  for (const { network } of loadAllChainConfigs().configs) {
+    const { config, manifest } = renderOutputs(network);
+    for (const anchor of [config.anchors.sanctionsSentinel, ...config.anchors.historicalSanctionsSentinels]) {
+      const sentinel = sourceByAddress(manifest, anchor.address);
+      assert.equal(sentinel.source.startBlock, anchor.startBlock);
+      assert.equal(sentinel.mapping.file, "./src/wildcat-sanctions-sentinel.ts");
+    }
+    for (const factory of config.factories.filter(f => f.indexed && f.abiFamily.startsWith("hooks-v2-5"))) {
+      const { mapping } = sourceByAddress(manifest, factory.address);
+      const units = factory.generation === "v2.5.12";
+      const width = units ? "uint16" : "uint256";
+      const abiDir = units ? "v2.5.12" : "v2.5";
+      assert.equal(abiPath(mapping, "HooksFactory"), `./abis/${abiDir}/HooksFactory.json`);
+      const events = mapping.eventHandlers.map(item => item.event);
+      assert.ok(events.some(event => event.startsWith(`MarketDeploymentConfig(indexed address,uint256,${width},`)));
+      assert.equal(events.includes(`RevolvingMarketDeployed(indexed address,${width})`), factory.marketKind === "REVOLVING");
+    }
+    for (const [name, expected] of [
+      ["CombinedHooksV2_5", "AnnualInterestBipsReductionProposed"],
+      ["CombinedHooksV2_5Units", "AnnualInterestUnitsReductionProposed"],
+      ["WildcatMarketV2_5", "AnnualInterestAndReserveRatioBipsUpdated"],
+      ["WildcatMarketV2_5Units", "AnnualInterestUnitsAndReserveRatioBipsUpdated"]
+    ]) {
+      const { mapping } = manifest.templates.find(t => t.name === name);
+      assert.deepEqual(mapping.eventHandlers.filter(h => h.event.startsWith("AnnualInterest") &&
+        !/Executed|Cancelled/.test(h.event)).map(h => h.handler), ["handle" + expected]);
+    }
+  }
 });

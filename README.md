@@ -1,8 +1,13 @@
 # Deploying the subgraph
 
-Run these commands from `mono/subgraph`. On a fresh checkout, run
-`yarn install --frozen-lockfile` first. The examples deploy `sepolia/v2.5.17`.
-Use the new version label for each release.
+Run these commands from the subgraph checkout. On a fresh checkout, run
+`yarn install --frozen-lockfile` first. For the four-chain release, follow the
+[v2.5.18 rollout and acceptance checks](./docs/V2_5_18_PROTOCOL_COMPATIBILITY.md).
+`yarn rollout v2.5.18` builds all eight targets locally. Publishing requires
+the explicit `--publish` flag.
+
+The commands below deploy a single target. Run them one at a time in a given
+checkout because each command regenerates the manifest and bindings.
 
 ## Goldsky
 
@@ -11,7 +16,7 @@ project in your browser, then deploy:
 
 ```sh
 goldsky login
-yarn deploy:goldsky:sepolia v2.5.17
+yarn deploy:goldsky:sepolia v2.5.18
 ```
 
 Login is only needed when credentials are missing or you are switching projects.
@@ -27,7 +32,7 @@ Replace both `PORT` values with that callback port and `user@host` with your SSH
 destination. Keep the tunnel open while completing browser authorization.
 Each new login attempt may choose a different port.
 
-The deployment name is `sepolia/v2.5.17`. Use the query URL from the CLI output
+The deployment name is `sepolia/v2.5.18`. Use the query URL from the CLI output
 or Goldsky dashboard.
 
 ## Hinterlight
@@ -43,12 +48,12 @@ all three variables:
 | `IPFS_BEARER_TOKEN` | `Authorization: Bearer …` when uploading to `ipfs.hinterlight.net` |
 
 ```sh
-yarn deploy:hinterlight:sepolia v2.5.17
+yarn deploy:hinterlight:sepolia v2.5.18
 ```
 
 The script creates the subgraph if needed, uploads it, and prints
-`https://graph.hinterlight.net/sepolia/v2.5.17`. Use the dotted version in
-commands and public URLs. The script uses `sepolia/v2-5-17` inside Graph Node.
+`https://graph.hinterlight.net/sepolia/v2.5.18`. Use the dotted version in
+commands and public URLs. The script uses `sepolia/v2-5-18` inside Graph Node.
 
 ## Checks and other networks
 
@@ -72,5 +77,5 @@ replace `sepolia` in the script name only when that network's release is ready.
 See [package.json](./package.json) for shortcuts,
 [scripts/deploy.js](./scripts/deploy.js) for credentials and deployment behavior,
 [configuration and builds](./docs/CONFIGURATION_AND_BUILDS.md) for network setup,
-and the [v2.5.17 release notes](./docs/V2_5_17_PROTOCOL_COMPATIBILITY.md)
-for the Sepolia v2.5.10 factories, retained market history, and KYC v2.
+and the [v2.5.18 release notes](./docs/V2_5_18_PROTOCOL_COMPATIBILITY.md)
+for the v2.5.12 factories, retained market history, rates, and KYC v2.

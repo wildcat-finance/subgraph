@@ -1,3 +1,4 @@
+import { UNITS_PER_BIP } from "./rates";
 import { Address, BigDecimal, BigInt } from "@graphprotocol/graph-ts";
 import {
   createLenderAuthorizationChange,
@@ -134,6 +135,7 @@ export function handleMarketDeployed(event: MarketDeployedEvent): void {
     initialBorrowerPrincipal: controller.borrower,
     borrowerProfile: borrowerProfile.id,
     controller: controller.id,
+    annualInterestUnits: event.params.annualInterestBips.toI32() * UNITS_PER_BIP,
     annualInterestBips: event.params.annualInterestBips.toI32(),
     decimals: contract.decimals(),
     delinquencyGracePeriod: event.params.delinquencyGracePeriod.toI32(),
@@ -165,6 +167,7 @@ export function handleMarketDeployed(event: MarketDeployedEvent): void {
     createdAtLogIndex: event.logIndex,
     hooks: null,
     hooksFactory: null,
+    commitmentFeeUnits: null,
     commitmentFeeBips: null,
     drawnAmount: null,
     version: version,
@@ -191,6 +194,7 @@ export function handleTemporaryExcessReserveRatioActivated(
     return;
   }
   recordMarketEvent(event, market, "TEMPORARY_RESERVE_RATIO_ACTIVATED");
+  market.originalAnnualInterestUnits = market.annualInterestUnits;
   market.originalAnnualInterestBips = market.annualInterestBips;
   market.originalReserveRatioBips = event.params.originalReserveRatioBips.toI32();
   market.temporaryReserveRatioExpiry = event.params.temporaryReserveRatioExpiry.toI32();
@@ -224,6 +228,7 @@ export function handleTemporaryExcessReserveRatioExpired(
     return;
   }
   recordMarketEvent(event, market, "TEMPORARY_RESERVE_RATIO_EXPIRED");
+  market.originalAnnualInterestUnits = 0;
   market.originalAnnualInterestBips = 0;
   market.temporaryReserveRatioActive = false;
   market.originalReserveRatioBips = 0;
@@ -242,6 +247,7 @@ export function handleTemporaryExcessReserveRatioCanceled(
     return;
   }
   recordMarketEvent(event, market, "TEMPORARY_RESERVE_RATIO_CANCELLED");
+  market.originalAnnualInterestUnits = 0;
   market.originalAnnualInterestBips = 0;
   market.temporaryReserveRatioActive = false;
   market.originalReserveRatioBips = 0;

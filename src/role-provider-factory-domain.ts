@@ -19,6 +19,7 @@ export function getOrCreateRoleProviderFactory(
     factory.generation = "UNKNOWN";
     factory.configuredStartBlock = BigInt.zero();
     factory.indexed = false;
+    factory.deploymentTarget = false;
     factory.lifecycle = "UNKNOWN";
     factory.configured = false;
     factory.eventIndex = 0;
@@ -32,6 +33,7 @@ export function getOrCreateRoleProviderFactory(
     factory.generation = settings.generation;
     factory.configuredStartBlock = settings.startBlock;
     factory.indexed = settings.indexed;
+    factory.deploymentTarget = settings.deploymentTarget;
     factory.lifecycle = settings.lifecycle;
     factory.configured = true;
   }

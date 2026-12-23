@@ -33,20 +33,22 @@ test("loads and validates every supported chain descriptor", () => {
   );
 });
 
-test("selects v2.5.10 targets and keeps factories with markets", () => {
+test("selects v2.5.12 targets and keeps factories with markets", () => {
   const { configs } = loadAllChainConfigs();
   for (const config of configs) {
-    if (config.network === "sepolia") continue;
-    assert.equal(config.deploymentTargetsReady, false);
-    assert.deepEqual(
-      config.factories.filter(factory => factory.deploymentTarget),
-      []
-    );
+    assert.equal(config.deploymentTargetsReady, true);
+    const active = config.factories.filter(f => f.deploymentTarget);
+    assert.deepEqual(active.map(f => f.marketKind), ["STANDARD", "REVOLVING"]);
+    assert.ok(active.every(f => f.abiFamily === "hooks-v2-5-units" && f.generation === "v2.5.12"));
+    assert.deepEqual(config.wrapperFactories.filter(f => f.deploymentTarget).map(f => f.label), ["wrapper-v2.5.12"]);
+    assert.equal(config.features.wrappers, true);
+    assert.equal(config.anchors.historicalSanctionsSentinels.length, 1);
+    assert.equal(config.roleProviderFactories.filter(f => f.kind === "KYC_POLICY" && f.deploymentTarget).length, 1);
   }
 
   const sepolia = configs.find(({ network }) => network === "sepolia");
   assert.equal(sepolia.deploymentTargetsReady, true);
-  assert.equal(sepolia.hooksTemplates.length, 31);
+  assert.equal(sepolia.hooksTemplates.length, 34);
   assert.deepEqual(
     [...new Set(sepolia.hooksTemplates.map(({ kind }) => kind))].sort(),
     ["FixedTerm", "OpenTerm", "PeriodicTerm"]
@@ -63,18 +65,18 @@ test("selects v2.5.10 targets and keeps factories with markets", () => {
       })),
     [
       {
-        label: "standard-v2.5.10",
+        label: "standard-v2.5.12",
         marketKind: "STANDARD",
-        abiFamily: "hooks-v2-5",
-        address: "0xdE957747C5B2a6831C947ec0fB33031b09f9c1EA",
-        startBlock: 12236595
+        abiFamily: "hooks-v2-5-units",
+        address: "0x390a76B321cC037762f2767D5596CB0967243D42",
+        startBlock: 12394636
       },
       {
-        label: "revolving-v2.5.10",
+        label: "revolving-v2.5.12",
         marketKind: "REVOLVING",
-        abiFamily: "hooks-v2-5",
-        address: "0xbb18598f0dF5b1f039b236A6203aF640ca807893",
-        startBlock: 12236601
+        abiFamily: "hooks-v2-5-units",
+        address: "0xcd51758B17B37ec667dc204E4Ad572AA47a97100",
+        startBlock: 12394636
       }
     ]
   );
@@ -88,15 +90,16 @@ test("selects v2.5.10 targets and keeps factories with markets", () => {
       })),
     [
       {
-        label: "wrapper-v2.5.10",
-        address: "0x21017078c8f135b897D952d332FA4F29884dCccA",
-        startBlock: 12236590
+        label: "wrapper-v2.5.12",
+        address: "0xA3E98501daF81CA7E900219aF260eF9370c9bc91",
+        startBlock: 12394632
       }
     ]
   );
   for (const label of [
     "standard-v2.5", "revolving-v2.5", "standard-v2.5.3", "revolving-v2.5.3",
-    "standard-v2.5.4", "standard-v2.5.7", "revolving-v2.5.7", "standard-v2.5.9"
+    "standard-v2.5.4", "standard-v2.5.7", "revolving-v2.5.7", "standard-v2.5.9",
+    "standard-v2.5.10", "revolving-v2.5.10"
   ]) {
     const predecessor = sepolia.factories.find(
       factory => factory.label === label
@@ -105,7 +108,7 @@ test("selects v2.5.10 targets and keeps factories with markets", () => {
     assert.equal(predecessor.deploymentTarget, false);
     assert.equal(predecessor.lifecycle, "active");
   }
-  for (const label of ["wrapper-v2.5", "wrapper-v2.5.3", "wrapper-v2.5.4", "wrapper-v2.5.7", "wrapper-v2.5.9"]) {
+  for (const label of ["wrapper-v2.5", "wrapper-v2.5.3", "wrapper-v2.5.4", "wrapper-v2.5.7", "wrapper-v2.5.9", "wrapper-v2.5.10"]) {
     const predecessorWrapper = sepolia.wrapperFactories.find(
       factory => factory.label === label
     );
@@ -138,6 +141,15 @@ test("selects v2.5.10 targets and keeps factories with markets", () => {
       startBlock: 11559126,
       indexed: true,
       lifecycle: "active"
+    },
+    {
+      "label": "borrower-identity-registry-v2.5.12",
+      "manifestName": "WildcatBorrowerIdentityRegistryV2_5_12",
+      "generation": "v2.5.12",
+      "address": "0xe8B1F5c444B1E5000ed9F5f11de1846D97e924EA",
+      "startBlock": 12394634,
+      "indexed": true,
+      "lifecycle": "active"
     }
   ]);
   assert.deepEqual(sepolia.roleProviderFactories.filter(factory => factory.kind === "ACCESS_LIST"), [
@@ -160,13 +172,24 @@ test("selects v2.5.10 targets and keeps factories with markets", () => {
       startBlock: 11831240,
       indexed: true,
       lifecycle: "active"
+    },
+    {
+      "label": "access-list-role-provider-factory-v2.5.12",
+      "manifestName": "AccessListRoleProviderFactoryV2_5_12",
+      "generation": "v2.5.12",
+      "address": "0xD8c3b98200179c77eab851D03bC095Fdfc60e302",
+      "startBlock": 12394639,
+      "indexed": true,
+      "lifecycle": "active",
+      "kind": "ACCESS_LIST"
     }
   ]);
   assert.deepEqual(sepolia.provenance, {
-    kind: "protocol-factory-inventory-handoff",
-    source:
-      "v2-protocol/deployments/sepolia/handoff-v2.5.10.json",
-    sha256: "ce1f4a2dd9e9067236abd7d554130701eb3bf51cd1475acf4337a5c3f2fc3b34"
+    "kind": "protocol-ceremony-handoff",
+    "source": "v2-protocol/deployments/sepolia/v2.5.12/wildcat-v2.5.12-sepolia-handoff.json",
+    "sourceRevision": "9b22172d91e050914fbd79c46440757f570afb90",
+    "sha256": "c4623fbd98e59857c6e98abf36666928587f5e7b8bf56bf582c86545ee315148",
+    "kycSha256": "f51770311e2efb7f08fbef96a53ba3186e647424951e173de170f5f6c04687ad"
   });
 });
 
@@ -175,7 +198,7 @@ test("keeps legacy Plasma factories on the base hooked-market ABI", () => {
   for (const network of ["plasma-mainnet", "plasma-testnet"]) {
     const config = loadChainConfig(network, { abiFamilies });
     assert.deepEqual(
-      config.factories.map(({ abiFamily }) => abiFamily),
+      config.factories.filter(f => !f.deploymentTarget).map(({ abiFamily }) => abiFamily),
       ["hooks-mainnet-current"]
     );
     assert.equal(
@@ -185,16 +208,16 @@ test("keeps legacy Plasma factories on the base hooked-market ABI", () => {
   }
 });
 
-test("routes Sepolia aliases to v2.5.10 factories", () => {
+test("routes Sepolia aliases to v2.5.12 factories", () => {
   const sepolia = loadChainConfig("sepolia");
   const standard = sepolia.factories.find(
-    factory => factory.label === "standard-v2.5.10"
+    factory => factory.label === "standard-v2.5.12"
   );
   const revolving = sepolia.factories.find(
-    factory => factory.label === "revolving-v2.5.10"
+    factory => factory.label === "revolving-v2.5.12"
   );
   const wrapper = sepolia.wrapperFactories.find(
-    factory => factory.label === "wrapper-v2.5.10"
+    factory => factory.label === "wrapper-v2.5.12"
   );
   assert.equal(finalHooksFactoryName(sepolia, standard), "HooksFactory");
   assert.equal(
@@ -282,7 +305,8 @@ test("rejects duplicate and inconsistent hooks-template identities", () => {
 test("rejects a deployment target before the chain target set is ready", () => {
   const abiFamilies = loadAbiFamilies();
   const config = clone(loadChainConfig("mainnet", { abiFamilies }));
-  config.factories[0].deploymentTarget = true;
+  config.deploymentTargetsReady = false;
+  config.wrapperFactories.forEach(f => { f.deploymentTarget = false; });
   assert.throws(
     () =>
       validateChainConfig(config, abiFamilies, { expectedNetwork: "mainnet" }),
@@ -305,7 +329,8 @@ test("rejects a non-active deployment target", () => {
 test("rejects a wrapper deployment target before the chain target set is ready", () => {
   const abiFamilies = loadAbiFamilies();
   const config = clone(loadChainConfig("mainnet", { abiFamilies }));
-  config.wrapperFactories[0].deploymentTarget = true;
+  config.deploymentTargetsReady = false;
+  config.factories.forEach(f => { f.deploymentTarget = false; });
   assert.throws(
     () =>
       validateChainConfig(config, abiFamilies, { expectedNetwork: "mainnet" }),
@@ -316,8 +341,7 @@ test("rejects a wrapper deployment target before the chain target set is ready",
 test("requires one standard and one revolving target when marked ready", () => {
   const abiFamilies = loadAbiFamilies();
   const config = clone(loadChainConfig("mainnet", { abiFamilies }));
-  config.deploymentTargetsReady = true;
-  config.factories[0].deploymentTarget = true;
+  config.factories.find(f => f.marketKind === "REVOLVING").deploymentTarget = false;
   assert.throws(
     () =>
       validateChainConfig(config, abiFamilies, { expectedNetwork: "mainnet" }),
@@ -420,4 +444,16 @@ test("rejects zero-address pricing configuration", () => {
       }),
     /must not be the zero address/
   );
+});
+
+test("rejects mismatched KYC generations and incomplete ceremony evidence", () => {
+  const families = loadAbiFamilies();
+  const config = loadChainConfig("sepolia");
+  const current = config.roleProviderFactories.find(f => f.deploymentTarget);
+  const previous = current.registry;
+  current.registry = config.anchors.historicalKycRegistries[0].address;
+  assert.throws(() => validateChainConfig(config, families), /configured KYC registry/);
+  current.registry = previous;
+  delete config.provenance.kycSha256;
+  assert.throws(() => validateChainConfig(config, families), /kycSha256/);
 });

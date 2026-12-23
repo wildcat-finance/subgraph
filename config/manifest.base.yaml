@@ -263,6 +263,7 @@ dataSources:
         - KYCAccount
         - KYCFlagBank
         - KYCBitExpiry
+        - KYCRegistryEvent
       abis:
         - name: KYCRegistry
           file: ./abis/v2.5/KYCRegistry.json
@@ -307,6 +308,7 @@ dataSources:
         - KYCBorrowerAllowance
         - KYCHooksAuthorization
         - KYCClosedMarketReclaim
+        - KYCFactoryEvent
       abis:
         - name: KYCRoleProviderFactory
           file: ./abis/v2.5/KYCRoleProviderFactory.json

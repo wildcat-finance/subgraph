@@ -144,6 +144,7 @@ entitySettings:
       totalWithdrawalsExecutedUSD: {}
       tokenDailyPrice: {}
       originalAnnualInterestBips: {}
+      originalAnnualInterestUnits: {}
       temporaryReserveRatioActive: {}
       originalReserveRatioBips: {}
       temporaryReserveRatioExpiry: {}
@@ -380,7 +381,8 @@ entitySettings:
       - name: providerAddress
         type: Bytes
   HooksConfig:
-    useDefault: {}
+    useDefault:
+      pendingAprChangeAnnualInterestUnits: {}
     entityId:
       - type: constant
         value: "HOOKSCONFIG"

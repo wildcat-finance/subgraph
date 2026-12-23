@@ -193,6 +193,7 @@ function seedMarket(address: Address, marketKind: string): void {
   market.isDelinquent = false;
   market.isIncurringPenalties = false;
   market.timeDelinquent = 0;
+  market.annualInterestUnits = 2500;
   market.annualInterestBips = 500;
   market.reserveRatioBips = 1000;
   market.scaleFactor = BigInt.fromString("1000000000000000000000000000");

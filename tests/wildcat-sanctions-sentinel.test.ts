@@ -106,7 +106,7 @@ describe("wildcat sanctions sentinel", () => {
     handleSanctionOverride(overrideEvent);
     handleSanctionOverrideRemoved(removedEvent);
 
-    let statusId = BORROWER.toHexString() + "-" + ACCOUNT.toHexString();
+    let statusId = SENTINEL.toHexString() + "-" + BORROWER.toHexString() + "-" + ACCOUNT.toHexString();
     assert.entityCount("Borrower", 1);
     assert.fieldEquals(
       "SanctionsEscrow",
@@ -157,6 +157,23 @@ describe("wildcat sanctions sentinel", () => {
       statusId
     );
     assert.entityCount("IndexerDiagnostic", 0);
+  });
+
+  test("keeps overrides independent when a borrower has two sentinels", () => {
+    clearStore();
+    let other = Address.fromString("0x6000000000000000000000000000000000000006");
+    let suffix = "-" + BORROWER.toHexString() + "-" + ACCOUNT.toHexString();
+    handleSanctionOverride(createSanctionOverrideEvent());
+    let second = createSanctionOverrideEvent();
+    second.address = other;
+    second.logIndex = BigInt.fromI32(10);
+    handleSanctionOverride(second);
+    handleSanctionOverrideRemoved(createSanctionOverrideRemovedEvent());
+    assert.entityCount("SanctionOverrideStatus", 2);
+    assert.fieldEquals("SanctionOverrideStatus", other.toHexString() + suffix, "isOverridden", "true");
+    assert.fieldEquals("SanctionOverrideStatus", SENTINEL.toHexString() + suffix, "isOverridden", "false");
+    assert.fieldEquals("SanctionOverride", generateEventId(second), "sentinel", other.toHexString());
+    clearStore();
   });
 
   test("retains creation history when escrow address lookup reverts", () => {

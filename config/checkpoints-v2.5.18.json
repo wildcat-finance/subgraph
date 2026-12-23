@@ -1,0 +1,26 @@
+{
+  "mainnet": {
+    "block": 26692001,
+    "history": "5b8e0359054a658cde7f72ea910f4a5117d24d670ae56cb6741019731ff0579b",
+    "templates": "38c0784b69eed82cfafb95db996ec8da21ad575a54c743ac649cf7dd9f46fce7",
+    "policies": "bca4496f18e930cdaa1b92ecd3c57271ef8c1e5fa8214b87c867ec594cb9cabf"
+  },
+  "plasma-mainnet": {
+    "block": 41040299,
+    "history": "7244dc24fb0e448ab1b57326d0ca6bcbb09a3b604f6a1d2f8b80e5d69b890f15",
+    "templates": "07fb21703933047fe6bd15af3de70a7a5395be4900c73b9455be63fb3e5c5738",
+    "policies": "0c0642bb22d9b747c19c539c08226d5e994c823d869cdbe81aa086d1690e9c97"
+  },
+  "plasma-testnet": {
+    "block": 42178379,
+    "history": "dcf80d032b33101b99c0cebd783f46de4d14e3ff9108dcc222ae9ef6981cfed7",
+    "templates": "214f46eec183a976eb20103cde6c9bfbbc8928694b1d9591e808ac47bc77624e",
+    "policies": "3692057ae232f67f0e0cdeae574ec1a27db483409421529caa9a4459cf7b3816"
+  },
+  "sepolia": {
+    "block": 12394661,
+    "history": "7f833aa02448d9837c5a7c74bad8e1a239ab405da1835ce3cb1e4391de22b68a",
+    "templates": "d94a64991de37d9df774188b0d3672bd207f4a9b11c025ab1d2b1176a596be21",
+    "policies": "4da14e9e31c52ff5a365ba5ac944c43bcd03837d07cf9d6a4593215ed24dd5ac"
+  }
+}

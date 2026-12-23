@@ -1,3 +1,8 @@
+import {
+  AnnualInterestUnitsReductionExecuted,
+  AnnualInterestUnitsReductionProposalCancelled,
+  AnnualInterestUnitsReductionProposed,
+} from "../generated/templates/CombinedHooksV2_5Units/CombinedHooksV2_5";
 import { BigInt } from "@graphprotocol/graph-ts";
 import {
   AccountAccessGranted,
@@ -46,6 +51,8 @@ import {
   handleAccountBlockedFromDepositsValues,
   handleAccountMadeFirstDeposit as handleLegacyAccountMadeFirstDeposit,
   handleAccountUnblockedFromDepositsValues,
+  handleRateReductionExecuted,
+  handleRateReductionProposed,
   handleAnnualInterestBipsReductionExecuted as handleLegacyAnnualInterestBipsReductionExecuted,
   handleAnnualInterestBipsReductionProposalCancelled as handleLegacyAnnualInterestBipsReductionProposalCancelled,
   handleAnnualInterestBipsReductionProposed as handleLegacyAnnualInterestBipsReductionProposed,
@@ -185,6 +192,31 @@ export function handleAdministratorTransferred(
   hooks.unset("pendingAdministrator");
   hooks.eventIndex = hooks.eventIndex + 1;
   hooks.save();
+}
+
+export function handleAnnualInterestUnitsReductionProposed(
+  event: AnnualInterestUnitsReductionProposed
+): void {
+  handleRateReductionProposed(
+    event, event.params.market, event.params.annualInterestUnits,
+    event.params.proposalTimestamp.toI32(),
+    event.params.responseWindowStart.toI32(),
+    event.params.responseWindowEnd.toI32()
+  );
+}
+
+export function handleAnnualInterestUnitsReductionProposalCancelled(
+  event: AnnualInterestUnitsReductionProposalCancelled
+): void {
+  handleLegacyAnnualInterestBipsReductionProposalCancelled(
+    changetype<LegacyAnnualInterestBipsReductionProposalCancelled>(event)
+  );
+}
+
+export function handleAnnualInterestUnitsReductionExecuted(
+  event: AnnualInterestUnitsReductionExecuted
+): void {
+  handleRateReductionExecuted(event, event.params.market, event.params.annualInterestUnits);
 }
 
 export function handleAnnualInterestBipsReductionProposed(

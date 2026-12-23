@@ -102,6 +102,7 @@ function saveMarket(): void {
     withdrawalBatchDuration: 0,
     totalAssets: BigInt.zero(),
     maxTotalSupply: BigInt.zero(),
+    annualInterestUnits: 6000,
     annualInterestBips: 1200,
     reserveRatioBips: 0,
     scaleFactor: BigInt.zero(),
@@ -629,6 +630,20 @@ describe("role provider events", () => {
       "0"
     );
     assert.fieldEquals("HooksInstance", hooksId, "eventIndex", "2");
+  });
+
+  test("preserves a removal missing from the deployment snapshot before reattachment", () => {
+    clearStore();
+    saveHooksInstance();
+    let providerId = generateRoleProviderId(hooksAddress, providerAddress);
+    let missing = 16777215;
+    handleRoleProviderRemoved(createRoleProviderRemovedEvent(missing, 0));
+    assert.fieldEquals("RoleProvider", providerId, "isApproved", "false");
+    assert.fieldEquals("RoleProvider", providerId, "providerInstance", providerAddress.toHexString());
+    handleRoleProviderAdded(createRoleProviderAddedEvent(BigInt.zero(), missing, 0));
+    assert.fieldEquals("RoleProvider", providerId, "isApproved", "true");
+    assert.entityCount("RoleProviderRemoved", 1);
+    assert.entityCount("RoleProviderAdded", 1);
   });
 
   test("preserves lifecycle history across removal and re-addition", () => {

@@ -1,3 +1,4 @@
+import { UNITS_PER_BIP } from "./rates";
 import {
   AnnualInterestBipsUpdated as AnnualInterestBipsUpdatedEvent,
   Approval as ApprovalEvent,
@@ -150,22 +151,22 @@ function getTotalAssets(market: Market, marketAddress: Address): BigInt {
 export function handleAnnualInterestBipsUpdated(
   event: AnnualInterestBipsUpdatedEvent
 ): void {
-  handleAnnualInterestAndReserveRatioBipsUpdatedValues(
+  handleRateAndReserveUpdate(
     event,
     null,
     -1,
-    event.params.annualInterestBipsUpdated.toI32(),
+    event.params.annualInterestBipsUpdated.toI32() * UNITS_PER_BIP,
     -1,
     -1,
     false
   );
 }
 
-export function handleAnnualInterestAndReserveRatioBipsUpdatedValues(
+export function handleRateAndReserveUpdate(
   event: ethereum.Event,
   caller: Address | null,
-  previousAnnualInterestBips: i32,
-  newAnnualInterestBips: i32,
+  previousAnnualInterestUnits: i32,
+  newAnnualInterestUnits: i32,
   previousReserveRatioBips: i32,
   newReserveRatioBips: i32,
   updateReserveRatio: boolean
@@ -178,18 +179,20 @@ export function handleAnnualInterestAndReserveRatioBipsUpdatedValues(
       ? "ANNUAL_INTEREST_AND_RESERVE_RATIO_BIPS_UPDATED"
       : "ANNUAL_INTEREST_BIPS_UPDATED"
   );
-  if (previousAnnualInterestBips < 0) {
-    previousAnnualInterestBips = market.annualInterestBips;
+  if (previousAnnualInterestUnits < 0) {
+    previousAnnualInterestUnits = market.annualInterestUnits;
   }
   if (previousReserveRatioBips < 0) {
     previousReserveRatioBips = market.reserveRatioBips;
   }
-  let aprChanged = newAnnualInterestBips != market.annualInterestBips;
+  let aprChanged = newAnnualInterestUnits != market.annualInterestUnits;
   createAnnualInterestBipsUpdated(generateMarketEventId(market), {
     blockNumber: event.block.number.toI32(),
     blockTimestamp: event.block.timestamp.toI32(),
-    oldAnnualInterestBips: previousAnnualInterestBips,
-    newAnnualInterestBips: newAnnualInterestBips,
+    oldAnnualInterestUnits: previousAnnualInterestUnits,
+    oldAnnualInterestBips: previousAnnualInterestUnits / UNITS_PER_BIP,
+    newAnnualInterestBips: newAnnualInterestUnits / UNITS_PER_BIP,
+    newAnnualInterestUnits: newAnnualInterestUnits,
     caller: caller,
     transactionHash: event.transaction.hash,
     annualInterestBipsUpdatedIndex: market.annualInterestBipsUpdatedIndex,
@@ -197,7 +200,8 @@ export function handleAnnualInterestAndReserveRatioBipsUpdatedValues(
     market: market.id,
     blockLogIndex: event.logIndex.toI32(),
   });
-  market.annualInterestBips = newAnnualInterestBips;
+  market.annualInterestUnits = newAnnualInterestUnits;
+  market.annualInterestBips = newAnnualInterestUnits / UNITS_PER_BIP;
   market.annualInterestBipsUpdatedIndex =
     market.annualInterestBipsUpdatedIndex + 1;
   market.eventIndex = market.eventIndex + 1;
@@ -217,6 +221,7 @@ export function handleAnnualInterestAndReserveRatioBipsUpdatedValues(
   if (aprChanged) {
     let hooksConfig = HooksConfig.load(generateHooksConfigId(event.address));
     if (hooksConfig != null) {
+      hooksConfig.pendingAprChangeAnnualInterestUnits = 0;
       hooksConfig.pendingAprChangeAnnualInterestBips = 0;
       hooksConfig.pendingAprChangeProposalTimestamp = 0;
       hooksConfig.pendingAprChangeResponseWindowStart = 0;
@@ -711,6 +716,7 @@ export function handleMarketClosedValues(
   recordMarketEvent(event, market, "MARKET_CLOSED");
   let prevSupply = market.scaledTotalSupply;
   let wasClosed = market.isClosed;
+  market.annualInterestUnits = 0;
   market.annualInterestBips = 0;
   market.isClosed = true;
   market.closedAt = timestamp;
@@ -723,6 +729,7 @@ export function handleMarketClosedValues(
     let config = HooksConfig.load(generateHooksConfigId(event.address));
     if (config != null && config.periodDuration > 0) {
       config.periodicTermClosed = true;
+      config.pendingAprChangeAnnualInterestUnits = 0;
       config.pendingAprChangeAnnualInterestBips = 0;
       config.pendingAprChangeProposalTimestamp = 0;
       config.pendingAprChangeResponseWindowStart = 0;

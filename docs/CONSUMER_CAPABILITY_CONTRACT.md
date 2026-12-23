@@ -1,12 +1,9 @@
 # V2.5 Subgraph Consumer Capability Contract
 
-Status: accepted refactor input; source migration implemented on the coordinated
-subgraph, SDK, and app feature branches. Live endpoint parity remains pending.
-
-That status now includes the v2.5.9 identity and event-model delta on the
-coordinated subgraph and SDK branches. The final Sepolia deployment targets are
-configured; hosted endpoint parity remains pending. See
-`docs/V2_5_9_EVENT_MODEL.md`.
+For the four-chain upgrade, see the [v2.5.18 release notes](./V2_5_18_PROTOCOL_COMPATIBILITY.md).
+The SDK must select the v2.5 schema and read exact interest units. Scope
+sanctions overrides to the market's sentinel. The original migration below
+describes the earlier v2.5 event model.
 
 The implemented old-to-new query mappings and consumer cutover obligations are
 recorded in `docs/V2_5_SCHEMA_MIGRATION.md`.
@@ -16,8 +13,7 @@ replacement must preserve. It deliberately does not preserve the current
 GraphQL schema or mapping structure.
 
 The SDK and app paths below are a snapshot of the reference consumers at the
-start of the refactor. Their source migrations are now complete; the parity
-gate still applies to the replacement deployed endpoint.
+start of the refactor. Recheck each consumer against both providers before switching routes.
 
 ## Authority boundary
 

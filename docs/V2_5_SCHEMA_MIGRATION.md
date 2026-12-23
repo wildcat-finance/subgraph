@@ -1,12 +1,9 @@
 # V2.5 Subgraph Schema Migration
 
-Status: subgraph implementation complete; SDK and app source migrations
-complete; deployed endpoint cutover pending.
-
-That status includes the v2.5.9 identity, authority, and event-history additions
-on the coordinated subgraph and SDK branches. The final Sepolia deployment
-targets are configured; hosted endpoint cutover remains pending. See
-`docs/V2_5_9_EVENT_MODEL.md`.
+For the four-chain upgrade, see the [v2.5.18 release notes](./V2_5_18_PROTOCOL_COMPATIBILITY.md).
+The SDK must select the v2.5 schema and read exact interest units. Scope
+sanctions overrides to the market's sentinel. The original migration below
+describes the earlier v2.5 event model.
 
 The V2.5 endpoint is a clean schema deployment. It does not attempt to remain
 query-compatible with earlier V2 endpoints. Historical factories and markets

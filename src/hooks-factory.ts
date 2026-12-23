@@ -1,3 +1,4 @@
+import { UNITS_PER_BIP } from "./rates";
 import { Address, BigDecimal, BigInt, Bytes, ethereum } from "@graphprotocol/graph-ts";
 import {
   ChangedSpherexEngineAddress as ChangedSpherexEngineAddressEvent,
@@ -629,6 +630,7 @@ export function handleMarketDeployedForMarketType(
       initialBorrowerPrincipal: hooks.borrower,
       borrowerProfile: borrowerProfile.id,
       controller: null,
+      annualInterestUnits: annualInterestBips.toI32() * UNITS_PER_BIP,
       annualInterestBips: annualInterestBips.toI32(),
       decimals: asset.decimals,
       delinquencyGracePeriod: delinquencyGracePeriod.toI32(),
@@ -660,6 +662,7 @@ export function handleMarketDeployedForMarketType(
       createdAtLogIndex: event.logIndex,
       hooks: hooks.id,
       hooksFactory: hooksFactory.id,
+      commitmentFeeUnits: commitmentFeeBips === null ? null : commitmentFeeBips.times(BigInt.fromI32(UNITS_PER_BIP)),
       commitmentFeeBips: commitmentFeeBips,
       drawnAmount: drawnAmount,
       version: version,

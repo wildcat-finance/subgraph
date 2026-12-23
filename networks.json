@@ -7,36 +7,68 @@
         "startBlock": 18686645
       },
       "WildcatSanctionsSentinel": {
-        "address": "0x437e0551892C2C9b06d3fFd248fe60572e08CD1A",
-        "startBlock": 18686645
+        "address": "0x7bc69a8E7B4b9564AA5BE9DcAC122aCFC7b40a37",
+        "startBlock": 26688996
       },
       "HooksFactory": {
-        "address": "0xdd7dd3b5076cf89440d05585ff56d246386207be",
-        "startBlock": 21788182
+        "address": "0x1266447cd44AA9645CCd930d380c76606f823644",
+        "startBlock": 26689000
+      },
+      "HooksFactoryRevolving": {
+        "address": "0xba1B53A23167645C959C3936Ca45b22a586C25ec",
+        "startBlock": 26689000
       },
       "CollateralFactory": {
         "address": "0xBdf64bd7Ea91A534445d06736a0f0E2a33FfA47c",
         "startBlock": 23167811
       },
       "Wildcat4626WrapperFactory": {
-        "address": "0xEA6DE11f8F3F83c79bD9d8Db5517fCFDf2Bb148a",
-        "startBlock": 24750455
+        "address": "0x114323309ad851b83466860713AB6752969E0A4e",
+        "startBlock": 26688994
+      },
+      "KYCRegistry": {
+        "address": "0x7f8c54c7ef1c549582fd5f616777ce528c30eb34",
+        "startBlock": 26638501
+      },
+      "KYCRoleProviderFactory": {
+        "address": "0x2c985cd00c07cafc9ba47df872933e89c73e5c5f",
+        "startBlock": 26638503
       }
     },
     "hooksFactories": [
       {
-        "name": "HooksFactory",
+        "name": "HooksFactoryStandardV2",
         "marketType": "legacy",
         "address": "0xdd7dd3b5076cf89440d05585ff56d246386207be",
         "startBlock": 21788182,
+        "indexed": true
+      },
+      {
+        "name": "HooksFactory",
+        "marketType": "legacy",
+        "address": "0x1266447cd44AA9645CCd930d380c76606f823644",
+        "startBlock": 26689000,
+        "indexed": true
+      },
+      {
+        "name": "HooksFactoryRevolving",
+        "marketType": "revolving",
+        "address": "0xba1B53A23167645C959C3936Ca45b22a586C25ec",
+        "startBlock": 26689000,
         "indexed": true
       }
     ],
     "wrapperFactories": [
       {
-        "name": "Wildcat4626WrapperFactory",
+        "name": "Wildcat4626WrapperFactoryV1",
         "address": "0xEA6DE11f8F3F83c79bD9d8Db5517fCFDf2Bb148a",
         "startBlock": 24750455,
+        "indexed": true
+      },
+      {
+        "name": "Wildcat4626WrapperFactory",
+        "address": "0x114323309ad851b83466860713AB6752969E0A4e",
+        "startBlock": 26688994,
         "indexed": true
       }
     ]
@@ -49,24 +81,61 @@
         "startBlock": 1989721
       },
       "WildcatSanctionsSentinel": {
-        "address": "0x37064895ba2C1e269EAF7FF32564818d08903f5B",
-        "startBlock": 1989725
+        "address": "0x00D5104E474B1280fDA53984B5341645c1307749",
+        "startBlock": 41030075
       },
       "HooksFactory": {
-        "address": "0xB46bae25AC6D23148531ed1853a8881FD842E517",
-        "startBlock": 1989742
+        "address": "0xC614b543A77437807BDF3aF73694cFa4F8799e2C",
+        "startBlock": 41030084
+      },
+      "HooksFactoryRevolving": {
+        "address": "0x724029b71b59530E6114A32E6b295fa1954B8C12",
+        "startBlock": 41030084
+      },
+      "Wildcat4626WrapperFactory": {
+        "address": "0x120D39a2E3749e233E58870EB78a2d2Cd0F090C4",
+        "startBlock": 41030065
+      },
+      "KYCRegistry": {
+        "address": "0x5f82bff12dff736055a0e1841996e31a7a6b5fc3",
+        "startBlock": 40393631
+      },
+      "KYCRoleProviderFactory": {
+        "address": "0x95a68702fe2e413a2e007b7cd79be0680ecc2fc8",
+        "startBlock": 40393635
       }
     },
     "hooksFactories": [
       {
-        "name": "HooksFactory",
+        "name": "HooksFactoryStandardV2",
         "marketType": "legacy",
         "address": "0xB46bae25AC6D23148531ed1853a8881FD842E517",
         "startBlock": 1989742,
         "indexed": true
+      },
+      {
+        "name": "HooksFactory",
+        "marketType": "legacy",
+        "address": "0xC614b543A77437807BDF3aF73694cFa4F8799e2C",
+        "startBlock": 41030084,
+        "indexed": true
+      },
+      {
+        "name": "HooksFactoryRevolving",
+        "marketType": "revolving",
+        "address": "0x724029b71b59530E6114A32E6b295fa1954B8C12",
+        "startBlock": 41030084,
+        "indexed": true
       }
     ],
-    "wrapperFactories": []
+    "wrapperFactories": [
+      {
+        "name": "Wildcat4626WrapperFactory",
+        "address": "0x120D39a2E3749e233E58870EB78a2d2Cd0F090C4",
+        "startBlock": 41030065,
+        "indexed": true
+      }
+    ]
   },
   "plasma-testnet": {
     "name": "plasma-testnet",
@@ -76,24 +145,61 @@
         "startBlock": 2994796
       },
       "WildcatSanctionsSentinel": {
-        "address": "0x7cc91e3c64A0b5844650d586B87B291AC3A3aaD4",
-        "startBlock": 2994800
+        "address": "0xd82de6f0fE3792C4655813071fD8AcE427a9E76E",
+        "startBlock": 42177961
       },
       "HooksFactory": {
-        "address": "0x5Ad00b665eA71E27628D75102B1497CC75E531FB",
-        "startBlock": 2994816
+        "address": "0x7cb3d75dE097F1fc6D4179409E733a1b492Ef27C",
+        "startBlock": 42177974
+      },
+      "HooksFactoryRevolving": {
+        "address": "0x8D5b2469403Fd26971424D1010f8E0E37ea9544d",
+        "startBlock": 42177974
+      },
+      "Wildcat4626WrapperFactory": {
+        "address": "0x5edb38aeA9276BaB7Dd85e68E6dADAbaa40e4511",
+        "startBlock": 42177949
+      },
+      "KYCRegistry": {
+        "address": "0x5f82bff12dff736055a0e1841996e31a7a6b5fc3",
+        "startBlock": 41531011
+      },
+      "KYCRoleProviderFactory": {
+        "address": "0x95a68702fe2e413a2e007b7cd79be0680ecc2fc8",
+        "startBlock": 41531014
       }
     },
     "hooksFactories": [
       {
-        "name": "HooksFactory",
+        "name": "HooksFactoryStandardV2",
         "marketType": "legacy",
         "address": "0x5Ad00b665eA71E27628D75102B1497CC75E531FB",
         "startBlock": 2994816,
         "indexed": true
+      },
+      {
+        "name": "HooksFactory",
+        "marketType": "legacy",
+        "address": "0x7cb3d75dE097F1fc6D4179409E733a1b492Ef27C",
+        "startBlock": 42177974,
+        "indexed": true
+      },
+      {
+        "name": "HooksFactoryRevolving",
+        "marketType": "revolving",
+        "address": "0x8D5b2469403Fd26971424D1010f8E0E37ea9544d",
+        "startBlock": 42177974,
+        "indexed": true
       }
     ],
-    "wrapperFactories": []
+    "wrapperFactories": [
+      {
+        "name": "Wildcat4626WrapperFactory",
+        "address": "0x5edb38aeA9276BaB7Dd85e68E6dADAbaa40e4511",
+        "startBlock": 42177949,
+        "indexed": true
+      }
+    ]
   },
   "sepolia": {
     "name": "sepolia",
@@ -103,32 +209,36 @@
         "startBlock": 4796511
       },
       "WildcatSanctionsSentinel": {
-        "address": "0xFBCE262eC835be5e6A458cE1722EeCe0E453316B",
-        "startBlock": 4796511
+        "address": "0x971592Ec86d70764097327DB56d87322EFE4D6Cf",
+        "startBlock": 12394634
       },
       "HooksFactory": {
-        "address": "0xdE957747C5B2a6831C947ec0fB33031b09f9c1EA",
-        "startBlock": 12236595
+        "address": "0x390a76B321cC037762f2767D5596CB0967243D42",
+        "startBlock": 12394636
       },
       "HooksFactoryRevolving": {
-        "address": "0xbb18598f0dF5b1f039b236A6203aF640ca807893",
-        "startBlock": 12236601
+        "address": "0xcd51758B17B37ec667dc204E4Ad572AA47a97100",
+        "startBlock": 12394636
       },
       "CollateralFactory": {
         "address": "0x58Ab4755221869cfcAe2A4F3EE31d591bA6AE1D0",
         "startBlock": 9751444
       },
       "Wildcat4626WrapperFactory": {
-        "address": "0x21017078c8f135b897D952d332FA4F29884dCccA",
-        "startBlock": 12236590
+        "address": "0xA3E98501daF81CA7E900219aF260eF9370c9bc91",
+        "startBlock": 12394632
       },
       "KYCRegistry": {
-        "address": "0x14CF89a3AB6D624236fc10B6c8148e5a845861D2",
-        "startBlock": 12236617
+        "address": "0xe17f4c193818ae129d09d0e8cb939b0d83c0e38a",
+        "startBlock": 12345448
       },
-      "KYCRoleProviderFactory": {
+      "KYCRoleProviderFactoryV2_5_10": {
         "address": "0xA658f9c41a93BE2B2e75C0C759c6ee42777515E8",
         "startBlock": 12236619
+      },
+      "KYCRoleProviderFactory": {
+        "address": "0x47499004db143be8f18028446828d3a3526031c6",
+        "startBlock": 12345449
       }
     },
     "hooksFactories": [
@@ -280,17 +390,31 @@
         "indexed": false
       },
       {
-        "name": "HooksFactory",
+        "name": "HooksFactoryStandardV2_5_10",
         "marketType": "legacy",
         "address": "0xdE957747C5B2a6831C947ec0fB33031b09f9c1EA",
         "startBlock": 12236595,
         "indexed": true
       },
       {
-        "name": "HooksFactoryRevolving",
+        "name": "HooksFactoryRevolvingV2_5_10",
         "marketType": "revolving",
         "address": "0xbb18598f0dF5b1f039b236A6203aF640ca807893",
         "startBlock": 12236601,
+        "indexed": true
+      },
+      {
+        "name": "HooksFactory",
+        "marketType": "legacy",
+        "address": "0x390a76B321cC037762f2767D5596CB0967243D42",
+        "startBlock": 12394636,
+        "indexed": true
+      },
+      {
+        "name": "HooksFactoryRevolving",
+        "marketType": "revolving",
+        "address": "0xcd51758B17B37ec667dc204E4Ad572AA47a97100",
+        "startBlock": 12394636,
         "indexed": true
       }
     ],
@@ -344,9 +468,15 @@
         "indexed": true
       },
       {
-        "name": "Wildcat4626WrapperFactory",
+        "name": "Wildcat4626WrapperFactoryV2_5_10",
         "address": "0x21017078c8f135b897D952d332FA4F29884dCccA",
         "startBlock": 12236590,
+        "indexed": true
+      },
+      {
+        "name": "Wildcat4626WrapperFactory",
+        "address": "0xA3E98501daF81CA7E900219aF260eF9370c9bc91",
+        "startBlock": 12394632,
         "indexed": true
       }
     ]

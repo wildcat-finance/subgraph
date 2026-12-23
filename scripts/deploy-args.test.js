@@ -69,9 +69,17 @@ test("rejects unsafe subgraph names before invoking a shell", () => {
 });
 
 test("does not publish a network with pending deployment targets", () => {
-  const { loadChainConfig } = require("./chain-config");
-  assert.equal(loadChainConfig("mainnet").deploymentTargetsReady, false);
-  const result = runDeploy(["goldsky", "mainnet", "mainnet", "v2.5.13"]);
+  // All four release descriptors are ready. Simulate a future pending
+  // descriptor without letting a regression reach a real deploy command.
+  const result = spawnSync(process.execPath, ["-e", `
+    require("./scripts/chain-config").loadChainConfig = () => ({ deploymentTargetsReady: false });
+    const fail = () => { throw Error("unexpected command"); };
+    require("node:child_process").execSync = fail;
+    require("node:child_process").spawnSync = fail;
+    require("./scripts/deploy");
+  `, deployScript, "goldsky", "mainnet", "mainnet", "v2.5.18"], {
+    cwd: repositoryRoot, encoding: "utf8"
+  });
   assert.notEqual(result.status, 0);
   assert.match(result.stderr, /Deployment targets for mainnet are pending/);
   assert.doesNotMatch(result.stdout + result.stderr, /yarn netconfig/);

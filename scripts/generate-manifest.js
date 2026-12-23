@@ -332,6 +332,7 @@ function buildManifest(config, abiFamilies, baseManifest) {
       finalHooksFactoryDataSourceName(config, factory, abiFamilies)
     );
     if (abiFamily.eventGeneration === "V2_5") {
+      const rateType = factory.abiFamily === "hooks-v2-5-units" ? "uint16" : "uint256";
       dataSource.mapping.file = "./src/hooks-factory-v2-5.ts";
       dataSource.mapping.eventHandlers = [
         {
@@ -382,7 +383,7 @@ function buildManifest(config, abiFamilies, baseManifest) {
         },
         {
           event:
-            "MarketDeploymentConfig(indexed address,uint256,uint256,uint256,uint256,uint256,uint256,address,uint256,address,uint256)",
+            `MarketDeploymentConfig(indexed address,uint256,${rateType},uint256,uint256,uint256,uint256,address,uint256,address,uint256)`,
           handler: "handleMarketDeploymentConfig"
         },
         {
@@ -407,7 +408,7 @@ function buildManifest(config, abiFamilies, baseManifest) {
       );
       if (factory.marketKind === "REVOLVING") {
         dataSource.mapping.eventHandlers.push({
-          event: "RevolvingMarketDeployed(indexed address,uint256)",
+          event: `RevolvingMarketDeployed(indexed address,${rateType})`,
           handler: "handleRevolvingMarketDeployed"
         });
       }
@@ -456,22 +457,29 @@ function buildManifest(config, abiFamilies, baseManifest) {
     if (factory.kind === "KYC_POLICY") {
       mergeContext(dataSource, {
         registry: stringContext(factory.registry),
+        deploymentTarget: stringContext(String(factory.deploymentTarget)),
+        deployTxHash: stringContext(factory.deployTxHash),
         initialAdministrator: stringContext(factory.initialAdministrator)
       });
     }
     dataSources.push(dataSource);
   }
 
-  for (const [anchor, name] of [["kycRoleProvider", "KYCRoleProvider"], ["kycRegistry", "KYCRegistry"]]) {
-    const kyc = config.anchors[anchor];
+  for (const [name, kyc, sourceName] of [
+    ["KYCRoleProvider", config.anchors.kycRoleProvider, "KYCRoleProvider"],
+    ["KYCRegistry", config.anchors.kycRegistry, "KYCRegistry"],
+    ...config.anchors.historicalKycRegistries.map(item =>
+      ["KYCRegistry", item, `KYCRegistryAt${item.startBlock}`])
+  ]) {
     if (!kyc) continue;
     // Both constructors can emit no events. A once handler records the initial authority.
     manifest.specVersion = "0.0.8";
     const source = configureDataSource(
       namedEntry(prototypes, name, "manifest base dataSources"),
-      config, kyc, name
+      config, kyc, sourceName
     );
     mergeContext(source, {
+      deploymentTarget: stringContext(String(kyc === config.anchors.kycRegistry)),
       initialAdministrator: stringContext(kyc.initialAdministrator),
       deployTxHash: stringContext(kyc.deployTxHash)
     });
@@ -488,14 +496,13 @@ function buildManifest(config, abiFamilies, baseManifest) {
   addHooksFactoryContext(archController, config, config.factories, abiFamilies);
   dataSources.push(archController);
 
-  const sanctionsSentinel = configureDataSource(
-    sanctionsSentinelPrototype,
-    config,
-    config.anchors.sanctionsSentinel,
-    "WildcatSanctionsSentinel"
-  );
-  setAbiFiles(sanctionsSentinel.mapping, defaultAbiFamily);
-  dataSources.push(sanctionsSentinel);
+  for (const sentinel of [config.anchors.sanctionsSentinel, ...config.anchors.historicalSanctionsSentinels]) {
+    const name = sentinel === config.anchors.sanctionsSentinel
+      ? "WildcatSanctionsSentinel" : `WildcatSanctionsSentinelAt${sentinel.startBlock}`;
+    const source = configureDataSource(sanctionsSentinelPrototype, config, sentinel, name);
+    setAbiFiles(source.mapping, defaultAbiFamily);
+    dataSources.push(source);
+  }
 
   manifest.dataSources = dataSources;
   manifest.templates = baseManifest.templates
@@ -514,6 +521,23 @@ function buildManifest(config, abiFamilies, baseManifest) {
       setAbiFiles(configured.mapping, defaultAbiFamily);
       return configured;
     });
+  // Dynamic sources inherit the rate convention of their originating factory.
+  // Keep the previous topics intact for existing Sepolia markets and hooks.
+  for (const name of ["WildcatMarket", "CombinedHooks"]) {
+    const template = clone(namedEntry(manifest.templates, name + "V2_5", "templates"));
+    template.name += "Units";
+    const abi = namedEntry(template.mapping.abis, template.source.abi, template.name);
+    abi.file = abiFamilies["hooks-v2-5-units"].abis[name];
+    for (const handler of template.mapping.eventHandlers) {
+      handler.event = handler.event
+        .replace("AnnualInterestBipsReduction", "AnnualInterestUnitsReduction")
+        .replace("AnnualInterestAndReserve", "AnnualInterestUnitsAndReserve");
+      handler.handler = handler.handler
+        .replace("AnnualInterestBipsReduction", "AnnualInterestUnitsReduction")
+        .replace("AnnualInterestAndReserve", "AnnualInterestUnitsAndReserve");
+    }
+    manifest.templates.push(template);
+  }
   return manifest;
 }
 
