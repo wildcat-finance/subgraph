@@ -30,6 +30,16 @@
   },
   "hooksTemplates": [
     {
+      "address": "0x40217f6e5891c8f1524744c0747e07d316a0c798",
+      "kind": "OpenTerm",
+      "version": "OpenTermHooks"
+    },
+    {
+      "address": "0x59010b706959c15977304c2553f3f4c697a73018",
+      "kind": "FixedTerm",
+      "version": "FixedTermHooks"
+    },
+    {
       "address": "0x4D4Fd5AA99bD5A8C03797C772A1a4ef4be7Cc3B8",
       "kind": "OpenTerm",
       "version": "OpenTermHooks",

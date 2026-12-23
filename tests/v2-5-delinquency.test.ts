@@ -204,6 +204,20 @@ describe("v2.5 delinquency accounting", () => {
     assert.fieldEquals("MarketInterestAccrued", generateEventId(event), "timeWithPenalties", "1");
   });
 
+  test("legacy zero-fee delinquency does not advance the clock or charge penalty time", () => {
+    clearStore();
+    let market = seedMarket("STANDARD", true, 0, 0);
+    market.generation = "v2";
+    market.eventGeneration = "LEGACY";
+    market.save();
+    let event = interestEvent(EXPIRY, NOW, 0, 1, 0);
+    handleLegacyInterestAndFeesAccrued(changetype<LegacyInterestAndFeesAccrued>(event));
+    assert.fieldEquals("MarketInterestAccrued", generateEventId(event), "timeWithPenalties", "0");
+    assert.fieldEquals("Market", market.id, "timeDelinquent", "0");
+    assert.fieldEquals("MarketSnapshot", market.id, "isDelinquent", "true");
+    assert.fieldEquals("MarketSnapshot", market.id, "isIncurringPenalties", "false");
+  });
+
   test("preserves v2.0 and v2.1 event projections without v2.5 contract reads", () => {
     for (let i = 0; i < 2; i++) {
       clearStore();

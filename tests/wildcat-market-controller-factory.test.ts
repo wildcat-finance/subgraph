@@ -25,6 +25,7 @@ describe("wildcat market controller factory", () => {
       generation: "v1",
       abiFamily: "controller-factory-v1",
       sentinel: Address.zero(),
+      feeRecipient: Address.zero(),
       originationFeeAsset: null,
       constraints: "constraints",
       archController: "arch-controller",

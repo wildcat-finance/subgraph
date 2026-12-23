@@ -1,3 +1,4 @@
+import { Address } from "@graphprotocol/graph-ts";
 import {
   createBorrowerRegistrationChange,
   createControllerAdded,
@@ -255,6 +256,7 @@ export function handleControllerFactoryAdded(
         abiFamily: "controller-factory-v1",
         constraints: constraints.id,
         sentinel: factoryContract.sentinel(),
+        feeRecipient: Address.zero(),
         isRegistered: true,
         archController: event.address.toHex(),
         originationFeeAsset: null,

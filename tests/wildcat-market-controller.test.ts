@@ -8,7 +8,6 @@ import {
 import { Address, BigInt, ethereum } from "@graphprotocol/graph-ts";
 import {
   createController,
-  createControllerFactory,
   createToken,
   generateControllerFactoryId,
   generateControllerId,
@@ -16,6 +15,8 @@ import {
   generateMarketId,
   generateTokenId,
 } from "../generated/UncrashableEntityHelpers";
+import { handleControllerFactoryAdded } from "../src/wildcat-arch-controller";
+import { createControllerFactoryAddedEvent } from "./wildcat-arch-controller-utils";
 import {
   handleLenderAuthorized,
   handleMarketDeployed,
@@ -78,16 +79,19 @@ describe("wildcat market controller", () => {
   test("records exact V1 market origin and an initial snapshot", () => {
     clearStore();
 
-    createControllerFactory(generateControllerFactoryId(controllerFactory), {
-      address: controllerFactory,
-      generation: "v1",
-      abiFamily: "controller-factory-v1",
-      sentinel: Address.zero(),
-      originationFeeAsset: null,
-      constraints: "constraints",
-      archController: "arch-controller",
-      isRegistered: true,
-    });
+    let constraints = new ethereum.Tuple();
+    for (let i = 0; i < 10; i++) {
+      constraints.push(ethereum.Value.fromUnsignedBigInt(BigInt.zero()));
+    }
+    createMockedFunction(
+      controllerFactory,
+      "getParameterConstraints",
+      "getParameterConstraints():((uint32,uint32,uint16,uint16,uint16,uint16,uint32,uint32,uint16,uint16))"
+    ).returns([ethereum.Value.fromTuple(constraints)]);
+    createMockedFunction(controllerFactory, "sentinel", "sentinel():(address)")
+      .returns([ethereum.Value.fromAddress(Address.zero())]);
+    handleControllerFactoryAdded(createControllerFactoryAddedEvent(controllerFactory));
+    assert.fieldEquals("ControllerFactory", generateControllerFactoryId(controllerFactory), "feeRecipient", Address.zero().toHexString());
     createController(generateControllerId(controller), {
       borrower: borrower,
       controllerFactory: generateControllerFactoryId(controllerFactory),
@@ -117,6 +121,7 @@ describe("wildcat market controller", () => {
     assert.fieldEquals("Market", id, "originKind", "CONTROLLER");
     assert.fieldEquals("Market", id, "generation", "v1");
     assert.fieldEquals("Market", id, "abiFamily", "controller-market-v1");
+    assert.fieldEquals("Market", id, "feeRecipient", Address.zero().toHexString());
     assert.fieldEquals("Market", id, "borrower", borrower.toHexString());
     assert.fieldEquals("Market", id, "borrowerProfile", borrower.toHexString());
     assert.fieldEquals("Market", id, "createdAt", event.block.timestamp.toString());

@@ -22,7 +22,17 @@ function templateDigest(registrations) {
 const query = `query ReleaseCheck($block: Block_height!) {
   _meta { deployment block { number } hasIndexingErrors }
   indexerDeployment(id: "deployment") { chainId configDigest sanctionsSentinel wrappersEnabled }
-  markets(first: 1000, block: $block, orderBy: id) { id }
+  markets(first: 1000, block: $block, orderBy: id) {
+    id version feeRecipient eventGeneration delinquencyFeeBips timeDelinquent isIncurringPenalties
+  }
+  hooksTemplates(first: 1000, block: $block) { id kind version invalidatesDetachedCredentials }
+  hooksInstances(first: 1000, block: $block) { id kind version hooksTemplate { id } }
+  falsePenalties: marketInterestAccrueds(first: 1, block: $block, where: {
+    market_: {eventGeneration: LEGACY, delinquencyFeeBips: 0}, timeWithPenalties_gt: 0
+  }) { id }
+  previewDeposit: wildcat4626WrapperDeposit(
+    id: "0x94a24794c0f91497a1997a42ab0d27362caada880fd4ba80622961aa13a8b9be-630", block: $block
+  ) { shares principalBasisAmount marketTransfer { scaledAmount principalBasisAmount } }
   wildcat4626Wrappers(first: 1000, block: $block, orderBy: id) { id }
   roleProviderFactories(where: {kind: KYC_POLICY, deploymentTarget: true}, block: $block) {
     id deployedAtBlock registry { id deploymentTarget }
@@ -42,6 +52,48 @@ const query = `query ReleaseCheck($block: Block_height!) {
 function checkHistory(network, data) {
   const ids = [data.markets, data.wildcat4626Wrappers].map(rows => rows.map(r => r.id).sort());
   assert.equal(digest(ids), checkpoints[network].history, "Historical market or wrapper IDs differ");
+}
+
+// All hooks at the fixed checkpoints are known stock templates. Later third-party
+// registrations need not share these identities.
+function checkMappings(config, data) {
+  const checkpoint = checkpoints[config.network];
+  const configured = new Map(config.hooksTemplates.map(t => [t.address.toLowerCase(), t]));
+  assert.equal(data.hooksTemplates.length, checkpoint.hooksTemplates, "Historical template count");
+  assert.equal(data.hooksInstances.length, checkpoint.hooksInstances, "Historical instance count");
+  for (const template of data.hooksTemplates) {
+    const expected = configured.get(template.id);
+    assert.ok(expected, "Missing historical template configuration for " + template.id);
+    assert.equal(template.kind, expected.kind, "Template kind " + template.id);
+    assert.equal(template.version, expected.version, "Template version " + template.id);
+    assert.equal(template.invalidatesDetachedCredentials, expected.invalidatesDetachedCredentials ?? false,
+      "Template credential behavior " + template.id);
+  }
+  const templates = new Map(data.hooksTemplates.map(t => [t.id, t]));
+  for (const instance of data.hooksInstances) {
+    const template = templates.get(instance.hooksTemplate.id);
+    assert.ok(template, "Missing template for " + instance.id);
+    assert.equal(instance.kind, template.kind, "Instance kind " + instance.id);
+    assert.equal(instance.version, template.version, "Instance version " + instance.id);
+  }
+  for (const market of data.markets) {
+    if (market.version === "V1") {
+      assert.match(market.feeRecipient, /^0x[0-9a-f]{40}$/i, "Fee recipient " + market.id);
+    }
+    if (market.eventGeneration === "LEGACY" && market.delinquencyFeeBips === 0) {
+      assert.equal(market.timeDelinquent, 0, "Zero-fee clock " + market.id);
+      assert.equal(market.isIncurringPenalties, false, "Zero-fee penalty flag " + market.id);
+    }
+  }
+  assert.equal(data.falsePenalties.length, 0, "Zero-fee penalty time " + data.falsePenalties[0]?.id);
+  if (config.network === "sepolia") {
+    const deposit = data.previewDeposit;
+    assert.ok(deposit?.marketTransfer, "Missing July preview wrapper transfer");
+    assert.equal(deposit.shares, "1000000000000000000");
+    assert.equal(deposit.marketTransfer.scaledAmount, deposit.shares);
+    assert.equal(deposit.principalBasisAmount, "1000000095129366902");
+    assert.equal(deposit.marketTransfer.principalBasisAmount, deposit.principalBasisAmount);
+  }
 }
 
 function checkTargets(config, data, requireActivation) {
@@ -103,10 +155,11 @@ async function main([network, url, flag, ...extra]) {
   assert.equal(deployment.sanctionsSentinel, config.anchors.sanctionsSentinel.address.toLowerCase());
   assert.equal(deployment.wrappersEnabled, true);
   checkHistory(network, data);
+  checkMappings(config, data);
   const testnet = network === "sepolia" || network === "plasma-testnet";
   const status = checkTargets(config, data, testnet || flag === "--active");
   console.log(network, data._meta.deployment, "indexed through", data._meta.block.number,
-    "history and KYC verified at", number, status);
+    "history, mappings and KYC verified at", number, status);
 }
 
 if (require.main === module) {
@@ -115,4 +168,4 @@ if (require.main === module) {
     process.exitCode = 1;
   });
 }
-module.exports = { checkpoints, query, checkHistory, checkTargets, templateDigest };
+module.exports = { checkpoints, query, checkHistory, checkMappings, checkTargets, templateDigest };

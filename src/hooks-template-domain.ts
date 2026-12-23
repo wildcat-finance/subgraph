@@ -32,7 +32,8 @@ export function getOrCreateHooksTemplate(
   event: ethereum.Event,
   address: Address,
   abiFamily: string,
-  knownVersion: string | null = null
+  knownVersion: string | null = null,
+  instance: Address | null = null
 ): HooksTemplate {
   let id = generateHooksTemplateId(address);
   let template = HooksTemplate.load(id);
@@ -66,7 +67,10 @@ export function getOrCreateHooksTemplate(
     version = configuredTemplate.version;
     kind = configuredTemplate.kind;
   } else {
-    let versionResult = CombinedHooks.bind(address).try_version();
+    // Legacy templates may only store initcode. Retry unresolved identities
+    // on the deployed instance, which exposes the actual hooks version.
+    let target = instance === null ? address : instance;
+    let versionResult = CombinedHooks.bind(target).try_version();
     if (template != null && versionResult.reverted) {
       return template;
     }

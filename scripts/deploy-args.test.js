@@ -77,7 +77,7 @@ test("does not publish a network with pending deployment targets", () => {
     require("node:child_process").execSync = fail;
     require("node:child_process").spawnSync = fail;
     require("./scripts/deploy");
-  `, deployScript, "goldsky", "mainnet", "mainnet", "v2.5.19"], {
+  `, deployScript, "goldsky", "mainnet", "mainnet", "v2.5.20"], {
     cwd: repositoryRoot, encoding: "utf8"
   });
   assert.notEqual(result.status, 0);

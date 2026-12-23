@@ -969,6 +969,10 @@ export function handleInterestAndFeesAccruedValues(
   if (storedTimeDelinquent >= 0) {
     market.timeDelinquent = storedTimeDelinquent;
     timeWithPenalties = chargedPenaltyTime as BigInt;
+  } else if (chargedPenaltyTime === null && market.delinquencyFeeBips == 0) {
+    // Legacy FeeMath skips the clock update entirely at a zero fee rate.
+    // V2.5 supplies charged seconds even for a split interval with no fee.
+    timeWithPenalties = BigInt.zero();
   } else {
     timeWithPenalties = updateTimeDelinquentAndGetPenaltyTime(
       market,
@@ -1207,9 +1211,9 @@ export function handleTransfer(event: TransferEvent): void {
       event
     );
     let from = fromResult.entity;
-    // v2.5 standardized normalized-to-scaled conversions on floor rounding.
-    // Earlier market generations retain the legacy half-up behavior.
-    let scaledAmount = market.eventGeneration == "V2_5"
+    // The July preview already used scaleAmountDown with the legacy event ABI.
+    let roundDown = market.eventGeneration == "V2_5" || market.generation == "v2.5-preview-20260727";
+    let scaledAmount = roundDown
       ? rayDivDown(value, market.scaleFactor)
       : rayDiv(value, market.scaleFactor);
     let toId = from.id;

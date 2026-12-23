@@ -103,7 +103,9 @@ export function handleHooksInstanceDeployedForMarketType(
   let hooksTemplate = getOrCreateHooksTemplate(
     event,
     hooksTemplateAddress,
-    hooksFactory.abiFamily
+    hooksFactory.abiFamily,
+    null,
+    hooksInstance
   );
   let hooksWithProvider = createHooksInstance(hooksInstanceId, {
     address: hooksInstance,

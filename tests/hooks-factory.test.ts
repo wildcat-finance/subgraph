@@ -31,7 +31,7 @@ let pullProvider = Address.fromString(
 );
 
 describe("hooks factory", () => {
-  test("classifies periodic hooks and decodes unsigned provider fields", () => {
+  test("recovers an unresolved template from its instance and decodes unsigned provider fields", () => {
     clearStore();
 
     let event = createHooksInstanceDeployedEvent(hooksInstance, hooksTemplate);
@@ -56,8 +56,8 @@ describe("hooks factory", () => {
 
     let template = new HooksTemplate(generateHooksTemplateId(hooksTemplate));
     template.address = hooksTemplate;
-    template.kind = "PeriodicTerm";
-    template.version = "PeriodicTermHooks";
+    template.kind = "Unknown";
+    template.version = "Unknown";
     template.abiFamily = "test";
     template.save();
 
@@ -67,7 +67,7 @@ describe("hooks factory", () => {
     registration.hooksFactory = factory.id;
     registration.hooksTemplate = template.id;
     registration.templateAddress = hooksTemplate;
-    registration.name = "PeriodicTermHooks";
+    registration.name = "Custom label";
     registration.feeRecipient = Address.zero();
     registration.protocolFeeBips = 0;
     registration.originationFeeAsset = null;
@@ -83,7 +83,8 @@ describe("hooks factory", () => {
     registration.updatedAtLogIndex = BigInt.zero();
     registration.save();
 
-    createMockedFunction(hooksTemplate, "version", "version():(string)")
+    createMockedFunction(hooksTemplate, "version", "version():(string)").reverts();
+    createMockedFunction(hooksInstance, "version", "version():(string)")
       .withArgs([])
       .returns([ethereum.Value.fromString("PeriodicTermHooks")]);
 
@@ -126,6 +127,9 @@ describe("hooks factory", () => {
 
     let hooksInstanceId = generateHooksInstanceId(hooksInstance);
     assert.entityCount("HooksInstance", 1);
+    assert.fieldEquals("HooksTemplate", template.id, "kind", "PeriodicTerm");
+    assert.fieldEquals("HooksTemplate", template.id, "version", "PeriodicTermHooks");
+    assert.fieldEquals("HooksInstance", hooksInstanceId, "version", "PeriodicTermHooks");
     assert.fieldEquals(
       "HooksInstance",
       hooksInstanceId,

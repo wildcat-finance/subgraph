@@ -77,6 +77,33 @@ test("renders every configured network deterministically without placeholders", 
   }
 });
 
+test("legacy factories retain their original hooks identities across target rotations", () => {
+  const historical = {
+    mainnet: {
+      "0x4c62b4844c8371f321541e8d564a4b3896cecec7": "OpenTerm",
+      "0x731c775385d0efb2cac61074ba2d885d343a09cd": "FixedTerm",
+      "0x7e49caba6fb53cdc70cd98829731a2b8d76dfc36": "FixedTerm"
+    },
+    "plasma-mainnet": {
+      "0x40217f6e5891c8f1524744c0747e07d316a0c798": "OpenTerm",
+      "0x59010b706959c15977304c2553f3f4c697a73018": "FixedTerm"
+    },
+    "plasma-testnet": {
+      "0x2161b562f169686f01458e3c068697e274194a5e": "FixedTerm",
+      "0xc42ddc7c2f7648c1a17f40e14cdd02a5db8e3279": "OpenTerm"
+    }
+  };
+  for (const [network, templates] of Object.entries(historical)) {
+    const { config, manifest } = renderOutputs(network);
+    const factory = config.factories.find(f => f.generation === "v2" && f.indexed);
+    const source = sourceByAddress(manifest, factory.address);
+    for (const [address, kind] of Object.entries(templates)) {
+      assert.equal(source.context[hooksTemplateContextKey(address)]?.data,
+        kind + "Hooks|" + kind, network + " " + address);
+    }
+  }
+});
+
 test("wrapper factories declare their own price feed ABIs for WrapperDeployed", () => {
   const { configs } = loadAllChainConfigs();
   for (const { network, wrapperFactories } of configs) {

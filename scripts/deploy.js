@@ -23,8 +23,8 @@ if (!version) {
   console.error(
     "Deployments require an explicit version label.\n" +
       "Examples:\n" +
-      "  yarn deploy:goldsky:sepolia v2.5.19\n" +
-      "  yarn deploy:hinterlight:sepolia v2.5.19"
+      "  yarn deploy:goldsky:sepolia v2.5.20\n" +
+      "  yarn deploy:hinterlight:sepolia v2.5.20"
   );
   process.exit(1);
 }

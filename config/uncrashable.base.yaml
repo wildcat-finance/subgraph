@@ -186,7 +186,6 @@ entitySettings:
           - pendingWithdrawalExpiry
   ControllerFactory:
     useDefault:
-      feeRecipient: {}
       protocolFeeBips: {}
       originationFeeAmount: {}
     entityId:

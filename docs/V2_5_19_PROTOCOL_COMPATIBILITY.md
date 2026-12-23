@@ -1,5 +1,8 @@
 # Subgraph v2.5.19 for protocol v2.5.12
 
+> [v2.5.20](./V2_5_20_PROTOCOL_COMPATIBILITY.md) corrects the historical
+> data issues found during reconciliation. Use its rollout instructions.
+
 Use `v2.5.19` for Ethereum, Sepolia, Plasma mainnet and Plasma testnet on
 both Goldsky and Hinterlight. Keep the existing production routes serving
 traffic while the replacements sync.
