@@ -1,5 +1,9 @@
 # Subgraph v2.5.18 for protocol v2.5.12
 
+> Superseded by [v2.5.19](./V2_5_19_PROTOCOL_COMPATIBILITY.md). Both Ethereum
+> deployments stopped at block 24,780,066. Use the new release for all four
+> networks. The commands below describe the original rollout.
+
 Publish the same release label to Goldsky and Hinterlight for all four networks.
 Keep the previous routes available while the new deployments sync. Publishing
 does not change the SDK, the app or any onchain registration.

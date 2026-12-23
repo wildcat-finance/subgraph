@@ -1,6 +1,6 @@
 # V2.5 Subgraph Consumer Capability Contract
 
-For the four-chain upgrade, see the [v2.5.18 release notes](./V2_5_18_PROTOCOL_COMPATIBILITY.md).
+For the four-chain upgrade, see the [v2.5.19 release notes](./V2_5_19_PROTOCOL_COMPATIBILITY.md).
 The SDK must select the v2.5 schema and read exact interest units. Scope
 sanctions overrides to the market's sentinel. The original migration below
 describes the earlier v2.5 event model.

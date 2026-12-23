@@ -160,6 +160,10 @@ dataSources:
           file: ./abis/Wildcat4626WrapperFactory.json
         - name: IERC20
           file: ./abis/IERC20.json
+        - name: ChainlinkFeedRegistry
+          file: ./abis/ChainlinkFeedRegistry.json
+        - name: ChainlinkAggregator
+          file: ./abis/ChainlinkAggregator.json
       eventHandlers:
         - event: WrapperDeployed(indexed address,indexed address)
           handler: handleWrapperDeployed
@@ -269,6 +273,10 @@ dataSources:
           file: ./abis/Wildcat4626WrapperFactory.json
         - name: IERC20
           file: ./abis/IERC20.json
+        - name: ChainlinkFeedRegistry
+          file: ./abis/ChainlinkFeedRegistry.json
+        - name: ChainlinkAggregator
+          file: ./abis/ChainlinkAggregator.json
       eventHandlers:
         - event: WrapperDeployed(indexed address,indexed address)
           handler: handleWrapperDeployed
@@ -378,6 +386,10 @@ dataSources:
           file: ./abis/Wildcat4626WrapperFactory.json
         - name: IERC20
           file: ./abis/IERC20.json
+        - name: ChainlinkFeedRegistry
+          file: ./abis/ChainlinkFeedRegistry.json
+        - name: ChainlinkAggregator
+          file: ./abis/ChainlinkAggregator.json
       eventHandlers:
         - event: WrapperDeployed(indexed address,indexed address)
           handler: handleWrapperDeployed
@@ -487,6 +499,10 @@ dataSources:
           file: ./abis/Wildcat4626WrapperFactory.json
         - name: IERC20
           file: ./abis/IERC20.json
+        - name: ChainlinkFeedRegistry
+          file: ./abis/ChainlinkFeedRegistry.json
+        - name: ChainlinkAggregator
+          file: ./abis/ChainlinkAggregator.json
       eventHandlers:
         - event: WrapperDeployed(indexed address,indexed address)
           handler: handleWrapperDeployed
@@ -596,6 +612,10 @@ dataSources:
           file: ./abis/Wildcat4626WrapperFactory.json
         - name: IERC20
           file: ./abis/IERC20.json
+        - name: ChainlinkFeedRegistry
+          file: ./abis/ChainlinkFeedRegistry.json
+        - name: ChainlinkAggregator
+          file: ./abis/ChainlinkAggregator.json
       eventHandlers:
         - event: WrapperDeployed(indexed address,indexed address)
           handler: handleWrapperDeployed
@@ -705,6 +725,10 @@ dataSources:
           file: ./abis/Wildcat4626WrapperFactory.json
         - name: IERC20
           file: ./abis/IERC20.json
+        - name: ChainlinkFeedRegistry
+          file: ./abis/ChainlinkFeedRegistry.json
+        - name: ChainlinkAggregator
+          file: ./abis/ChainlinkAggregator.json
       eventHandlers:
         - event: WrapperDeployed(indexed address,indexed address)
           handler: handleWrapperDeployed
@@ -814,6 +838,10 @@ dataSources:
           file: ./abis/Wildcat4626WrapperFactory.json
         - name: IERC20
           file: ./abis/IERC20.json
+        - name: ChainlinkFeedRegistry
+          file: ./abis/ChainlinkFeedRegistry.json
+        - name: ChainlinkAggregator
+          file: ./abis/ChainlinkAggregator.json
       eventHandlers:
         - event: WrapperDeployed(indexed address,indexed address)
           handler: handleWrapperDeployed
@@ -923,6 +951,10 @@ dataSources:
           file: ./abis/Wildcat4626WrapperFactory.json
         - name: IERC20
           file: ./abis/IERC20.json
+        - name: ChainlinkFeedRegistry
+          file: ./abis/ChainlinkFeedRegistry.json
+        - name: ChainlinkAggregator
+          file: ./abis/ChainlinkAggregator.json
       eventHandlers:
         - event: WrapperDeployed(indexed address,indexed address)
           handler: handleWrapperDeployed
@@ -1032,6 +1064,10 @@ dataSources:
           file: ./abis/Wildcat4626WrapperFactory.json
         - name: IERC20
           file: ./abis/IERC20.json
+        - name: ChainlinkFeedRegistry
+          file: ./abis/ChainlinkFeedRegistry.json
+        - name: ChainlinkAggregator
+          file: ./abis/ChainlinkAggregator.json
       eventHandlers:
         - event: WrapperDeployed(indexed address,indexed address)
           handler: handleWrapperDeployed
@@ -7735,6 +7771,8 @@ templates:
       abis:
         - name: CombinedHooks
           file: ./abis/CombinedHooks.json
+        - name: IWildcatMarketRevolving
+          file: ./abis/IWildcatMarketRevolving.json
       eventHandlers:
         - event: AccountAccessGranted(indexed address,indexed address,uint32)
           handler: handleAccountAccessGranted

@@ -77,6 +77,39 @@ test("renders every configured network deterministically without placeholders", 
   }
 });
 
+test("wrapper factories declare their own price feed ABIs for WrapperDeployed", () => {
+  const { configs } = loadAllChainConfigs();
+  for (const { network, wrapperFactories } of configs) {
+    const { manifest } = renderOutputs(network);
+    const factories = wrapperFactories.filter(factory => factory.indexed);
+    if (network === "mainnet") {
+      // The original factory hit feed discovery at block 24780066.
+      assert.ok(factories.some(factory => factory.label === "wrapper-v1"));
+      assert.ok(factories.some(factory => factory.deploymentTarget));
+    }
+    for (const { address, label } of factories) {
+      const source = sourceByAddress(manifest, address);
+      assert.ok(source, `${network} ${label}`);
+      for (const abi of ["ChainlinkFeedRegistry", "ChainlinkAggregator"]) {
+        assert.equal(
+          abiPath(source.mapping, abi),
+          `./abis/${abi}.json`,
+          `${network} ${label} ${abi}`
+        );
+      }
+    }
+  }
+});
+
+test("legacy reserve ratio handlers can refresh revolving market snapshots", () => {
+  const { manifest } = renderOutputs("sepolia");
+  const hooks = manifest.templates.find(t => t.name === "CombinedHooks");
+  assert.equal(
+    abiPath(hooks.mapping, "IWildcatMarketRevolving"),
+    "./abis/IWildcatMarketRevolving.json"
+  );
+});
+
 test("renders Sepolia historical factories, canonical aliases, mappings, and ABI family", () => {
   const { manifest } = renderOutputs("sepolia");
   assert.deepEqual(

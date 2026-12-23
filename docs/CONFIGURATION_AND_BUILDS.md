@@ -1,6 +1,6 @@
 # v2.5 subgraph configuration and builds
 
-The [v2.5.18 release notes](./V2_5_18_PROTOCOL_COMPATIBILITY.md) cover all
+The [v2.5.19 release notes](./V2_5_19_PROTOCOL_COMPATIBILITY.md) cover all
 four v2.5.12 deployments, historical markets, KYC registries and policy factories.
 The [event model](./V2_5_9_EVENT_MODEL.md) describes the v2.5 mappings.
 
@@ -67,7 +67,7 @@ exactly one target of each market kind, and select one wrapper target on chains
 where wrappers are enabled.
 
 Builds support address-pending descriptors. Deployments require
-`deploymentTargetsReady: true` and an explicit version label such as `v2.5.18`.
+`deploymentTargetsReady: true` and an explicit version label such as `v2.5.19`.
 
 ## Commands
 
