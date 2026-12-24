@@ -164,7 +164,9 @@ function seedTransferMarket(
     withdrawalBatchDuration: 0,
     totalAssets: BigInt.zero(),
     maxTotalSupply: BigInt.fromI32(1_000_000),
+    annualInterestUnits: 2500,
     annualInterestBips: 500,
+    commitmentFeeUnits: null,
     commitmentFeeBips: null,
     reserveRatioBips: 0,
     drawnAmount: null,
@@ -188,13 +190,14 @@ function seedTransferMarket(
 function seedLender(
   event: ethereum.Event,
   address: Address,
-  scaledBalance: BigInt
+  scaledBalance: BigInt,
+  principalBasis: BigInt | null = null
 ): void {
   let id = generateLenderAccountId(MARKET, address);
   let lender = createLenderAccount(id, {
     address,
     market: generateMarketId(MARKET),
-    principalBasis: scaledBalance,
+    principalBasis: principalBasis === null ? scaledBalance : principalBasis,
     lastScaleFactor: RAY,
     lastUpdatedTimestamp: 0,
     lastUpdatedBlockNumber: 0,
@@ -276,6 +279,7 @@ describe("wildcat market", () => {
       withdrawalBatchDuration: 0,
       totalAssets: BigInt.zero(),
       maxTotalSupply: BigInt.zero(),
+      annualInterestUnits: 6000,
       annualInterestBips: 1200,
       reserveRatioBips: 0,
       scaleFactor: BigInt.zero(),
@@ -598,6 +602,36 @@ describe("wildcat market", () => {
       "scaledAmount",
       "1000000000000000001"
     );
+  });
+
+  test("links the July preview deposit to its floor-rounded legacy transfer", () => {
+    clearStore();
+    // Sepolia block 11380518, logs 628–630.
+    let transfer = createTransferEvent(LENDER_A, WRAPPER, ROUNDING_TRANSFER_AMOUNT);
+    positionSequenceEvent(transfer, MARKET, 628, TRANSACTION_1);
+    seedTransferMarket(transfer, "v2.5-preview-20260727", ROUNDING_SCALE_FACTOR, "LEGACY");
+    seedLender(transfer, LENDER_A,
+      BigInt.fromString("1999999809741284295"), BigInt.fromString("2000000000000000000"));
+    seedProtocolActiveLenders(1);
+    seedWrapper(transfer);
+    handleTransfer(transfer);
+
+    let shares = BigInt.fromString("1000000000000000000");
+    let mint = createWrapperTransferEvent(Address.zero(), LENDER_A, shares);
+    positionSequenceEvent(mint, WRAPPER, 629, TRANSACTION_1);
+    handleWrapperTransfer(mint);
+    let deposit = createWrapperDepositEvent(LENDER_A, LENDER_A, ROUNDING_TRANSFER_AMOUNT, shares);
+    positionSequenceEvent(deposit, WRAPPER, 630, TRANSACTION_1);
+    handleWrapperDeposit(deposit);
+
+    let id = generateEventId(deposit);
+    assert.fieldEquals("Transfer", generateEventId(transfer), "scaledAmount", shares.toString());
+    assert.fieldEquals("LenderAccount", generateLenderAccountId(MARKET, LENDER_A), "scaledBalance", "999999809741284295");
+    assert.fieldEquals("LenderAccount", generateLenderAccountId(MARKET, WRAPPER), "scaledBalance", shares.toString());
+    assert.fieldEquals("Wildcat4626WrapperDeposit", id, "marketTransfer", generateEventId(transfer));
+    assert.fieldEquals("Wildcat4626WrapperDeposit", id, "principalBasisAmount", "1000000095129366902");
+    assert.fieldEquals("Wildcat4626Wrapper", WRAPPER.toHexString(), "principalBasis", "1000000095129366902");
+    assert.entityCount("IndexerDiagnostic", 0);
   });
 
   test("follows principal through wrapper custody without attributing donated surplus", () => {

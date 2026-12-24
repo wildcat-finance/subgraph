@@ -11,8 +11,8 @@
       "startBlock": 4796511
     },
     "sanctionsSentinel": {
-      "address": "0xFBCE262eC835be5e6A458cE1722EeCe0E453316B",
-      "startBlock": 4796511
+      "address": "0x971592Ec86d70764097327DB56d87322EFE4D6Cf",
+      "startBlock": 12394634
     },
     "kycRoleProvider": {
       "address": "0x231ee08A700DdAe6FeD989D797BCa1e18f198aA8",
@@ -21,11 +21,25 @@
       "deployTxHash": "0xfa310fb18adbe0f578c69b092a94472e0c250408b4a4114f7eb433ce6aed3e97"
     },
     "kycRegistry": {
-      "address": "0x14CF89a3AB6D624236fc10B6c8148e5a845861D2",
-      "startBlock": 12236617,
+      "address": "0xe17f4c193818ae129d09d0e8cb939b0d83c0e38a",
+      "startBlock": 12345448,
       "initialAdministrator": "0xCa7007a75296b532Ce1606d9e130eAa849800Ca7",
-      "deployTxHash": "0x65d5576514bc934f091ffe31bdb03c4fe5ae482d76a2f305ad292f3d047c7530"
-    }
+      "deployTxHash": "0xd60372de18e03f6db56e1dc14c9aab825412a7cd20d1d27f5bf2b6a5fde1c3fe"
+    },
+    "historicalSanctionsSentinels": [
+      {
+        "address": "0xFBCE262eC835be5e6A458cE1722EeCe0E453316B",
+        "startBlock": 4796511
+      }
+    ],
+    "historicalKycRegistries": [
+      {
+        "address": "0x14CF89a3AB6D624236fc10B6c8148e5a845861D2",
+        "startBlock": 12236617,
+        "initialAdministrator": "0xCa7007a75296b532Ce1606d9e130eAa849800Ca7",
+        "deployTxHash": "0x65d5576514bc934f091ffe31bdb03c4fe5ae482d76a2f305ad292f3d047c7530"
+      }
+    ]
   },
   "hooksTemplates": [
     {
@@ -182,6 +196,24 @@
     },
     {
       "address": "0xb3670E0386908e9431BEa0D03BcD7A638410a11E",
+      "kind": "PeriodicTerm",
+      "version": "PeriodicTermHooks",
+      "invalidatesDetachedCredentials": true
+    },
+    {
+      "address": "0x3D030D6A5B5dd26e8886a6f83806d6e7A0501E71",
+      "kind": "OpenTerm",
+      "version": "OpenTermHooks",
+      "invalidatesDetachedCredentials": true
+    },
+    {
+      "address": "0xCfB6dEa2af9CAf80387d8E5f0908CBaA1ABB0572",
+      "kind": "FixedTerm",
+      "version": "FixedTermHooks",
+      "invalidatesDetachedCredentials": true
+    },
+    {
+      "address": "0x515DBC494c12fCc042725B6a2781797c3FD931e3",
       "kind": "PeriodicTerm",
       "version": "PeriodicTermHooks",
       "invalidatesDetachedCredentials": true
@@ -449,7 +481,7 @@
       "address": "0xdE957747C5B2a6831C947ec0fB33031b09f9c1EA",
       "startBlock": 12236595,
       "indexed": true,
-      "deploymentTarget": true,
+      "deploymentTarget": false,
       "lifecycle": "active"
     },
     {
@@ -461,8 +493,32 @@
       "address": "0xbb18598f0dF5b1f039b236A6203aF640ca807893",
       "startBlock": 12236601,
       "indexed": true,
-      "deploymentTarget": true,
+      "deploymentTarget": false,
       "lifecycle": "active"
+    },
+    {
+      "label": "standard-v2.5.12",
+      "manifestName": "HooksFactoryStandardV2_5_12",
+      "generation": "v2.5.12",
+      "address": "0x390a76B321cC037762f2767D5596CB0967243D42",
+      "startBlock": 12394636,
+      "indexed": true,
+      "lifecycle": "active",
+      "marketKind": "STANDARD",
+      "abiFamily": "hooks-v2-5-units",
+      "deploymentTarget": true
+    },
+    {
+      "label": "revolving-v2.5.12",
+      "manifestName": "HooksFactoryRevolvingV2_5_12",
+      "generation": "v2.5.12",
+      "address": "0xcd51758B17B37ec667dc204E4Ad572AA47a97100",
+      "startBlock": 12394636,
+      "indexed": true,
+      "lifecycle": "active",
+      "marketKind": "REVOLVING",
+      "abiFamily": "hooks-v2-5-units",
+      "deploymentTarget": true
     }
   ],
   "borrowerIdentityRegistries": [
@@ -472,6 +528,15 @@
       "generation": "v2.5",
       "address": "0xc2cF90781595203D1e75c28246b306C95d4b8b21",
       "startBlock": 11559126,
+      "indexed": true,
+      "lifecycle": "active"
+    },
+    {
+      "label": "borrower-identity-registry-v2.5.12",
+      "manifestName": "WildcatBorrowerIdentityRegistryV2_5_12",
+      "generation": "v2.5.12",
+      "address": "0xe8B1F5c444B1E5000ed9F5f11de1846D97e924EA",
+      "startBlock": 12394634,
       "indexed": true,
       "lifecycle": "active"
     }
@@ -499,15 +564,41 @@
     },
     {
       "label": "kyc-role-provider-factory-v2.5.10",
-      "manifestName": "KYCRoleProviderFactory",
+      "manifestName": "KYCRoleProviderFactoryV2_5_10",
       "kind": "KYC_POLICY",
       "generation": "v2.5.10",
       "address": "0xA658f9c41a93BE2B2e75C0C759c6ee42777515E8",
       "startBlock": 12236619,
       "indexed": true,
-      "lifecycle": "active",
+      "lifecycle": "historical",
       "registry": "0x14CF89a3AB6D624236fc10B6c8148e5a845861D2",
-      "initialAdministrator": "0xCa7007a75296b532Ce1606d9e130eAa849800Ca7"
+      "initialAdministrator": "0xCa7007a75296b532Ce1606d9e130eAa849800Ca7",
+      "deployTxHash": "0x37eaa0a95e8abb45606b8ee51e1b3cc688c4ac22d0f0086b499c265f6ba3a1e9",
+      "deploymentTarget": false
+    },
+    {
+      "label": "kyc-role-provider-factory-v2",
+      "manifestName": "KYCRoleProviderFactory",
+      "kind": "KYC_POLICY",
+      "generation": "v2",
+      "address": "0x47499004db143be8f18028446828d3a3526031c6",
+      "startBlock": 12345449,
+      "initialAdministrator": "0xCa7007a75296b532Ce1606d9e130eAa849800Ca7",
+      "deployTxHash": "0x00f1d2f535f2adcad702dd7a3cea17a9724da7449afe49879a83ff485b657b1d",
+      "indexed": true,
+      "lifecycle": "active",
+      "deploymentTarget": true,
+      "registry": "0xe17f4c193818ae129d09d0e8cb939b0d83c0e38a"
+    },
+    {
+      "label": "access-list-role-provider-factory-v2.5.12",
+      "manifestName": "AccessListRoleProviderFactoryV2_5_12",
+      "generation": "v2.5.12",
+      "address": "0xD8c3b98200179c77eab851D03bC095Fdfc60e302",
+      "startBlock": 12394639,
+      "indexed": true,
+      "lifecycle": "active",
+      "kind": "ACCESS_LIST"
     }
   ],
   "wrapperFactories": [
@@ -598,8 +689,18 @@
       "address": "0x21017078c8f135b897D952d332FA4F29884dCccA",
       "startBlock": 12236590,
       "indexed": true,
-      "deploymentTarget": true,
+      "deploymentTarget": false,
       "lifecycle": "active"
+    },
+    {
+      "label": "wrapper-v2.5.12",
+      "manifestName": "Wildcat4626WrapperFactoryV2_5_12",
+      "generation": "v2.5.12",
+      "address": "0xA3E98501daF81CA7E900219aF260eF9370c9bc91",
+      "startBlock": 12394632,
+      "indexed": true,
+      "lifecycle": "active",
+      "deploymentTarget": true
     }
   ],
   "collateralFactories": [
@@ -660,15 +761,17 @@
   },
   "compatibility": {
     "canonicalFactoryByMarketKind": {
-      "STANDARD": "standard-v2.5.10",
-      "REVOLVING": "revolving-v2.5.10"
+      "STANDARD": "standard-v2.5.12",
+      "REVOLVING": "revolving-v2.5.12"
     },
-    "primaryWrapperFactory": "wrapper-v2.5.10",
+    "primaryWrapperFactory": "wrapper-v2.5.12",
     "primaryCollateralFactory": "collateral-v1"
   },
   "provenance": {
-    "kind": "protocol-factory-inventory-handoff",
-    "source": "v2-protocol/deployments/sepolia/handoff-v2.5.10.json",
-    "sha256": "ce1f4a2dd9e9067236abd7d554130701eb3bf51cd1475acf4337a5c3f2fc3b34"
+    "kind": "protocol-ceremony-handoff",
+    "source": "v2-protocol/deployments/sepolia/v2.5.12/wildcat-v2.5.12-sepolia-handoff.json",
+    "sourceRevision": "9b22172d91e050914fbd79c46440757f570afb90",
+    "sha256": "c4623fbd98e59857c6e98abf36666928587f5e7b8bf56bf582c86545ee315148",
+    "kycSha256": "f51770311e2efb7f08fbef96a53ba3186e647424951e173de170f5f6c04687ad"
   }
 }

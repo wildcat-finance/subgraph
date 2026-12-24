@@ -1,3 +1,5 @@
+import { UNITS_PER_BIP } from "./rates";
+import { AnnualInterestUnitsAndReserveRatioBipsUpdated } from "../generated/templates/WildcatMarketV2_5Units/WildcatMarketV2_5";
 import { Address, BigInt, log } from "@graphprotocol/graph-ts";
 import {
   AnnualInterestAndReserveRatioBipsUpdated,
@@ -65,7 +67,7 @@ import {
   getMarket,
 } from "../generated/UncrashableEntityHelpers";
 import {
-  handleAnnualInterestAndReserveRatioBipsUpdatedValues,
+  handleRateAndReserveUpdate,
   handleApproval as handleLegacyApproval,
   handleBorrowValues,
   handleChangedSpherexEngineAddress as handleLegacyChangedSpherexEngineAddress,
@@ -188,14 +190,28 @@ function updateBorrowerCounts(
   protocolStats.save();
 }
 
+export function handleAnnualInterestUnitsAndReserveRatioBipsUpdated(
+  event: AnnualInterestUnitsAndReserveRatioBipsUpdated
+): void {
+  handleRateAndReserveUpdate(
+    event,
+    event.params.caller,
+    event.params.previousAnnualInterestUnits.toI32(),
+    event.params.newAnnualInterestUnits.toI32(),
+    event.params.previousReserveRatioBips.toI32(),
+    event.params.newReserveRatioBips.toI32(),
+    true
+  );
+}
+
 export function handleAnnualInterestAndReserveRatioBipsUpdated(
   event: AnnualInterestAndReserveRatioBipsUpdated
 ): void {
-  handleAnnualInterestAndReserveRatioBipsUpdatedValues(
+  handleRateAndReserveUpdate(
     event,
     event.params.caller,
-    event.params.previousAnnualInterestBips.toI32(),
-    event.params.newAnnualInterestBips.toI32(),
+    event.params.previousAnnualInterestBips.toI32() * UNITS_PER_BIP,
+    event.params.newAnnualInterestBips.toI32() * UNITS_PER_BIP,
     event.params.previousReserveRatioBips.toI32(),
     event.params.newReserveRatioBips.toI32(),
     true

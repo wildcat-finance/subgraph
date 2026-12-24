@@ -1,4 +1,5 @@
-import { Address, ethereum, log } from "@graphprotocol/graph-ts";
+import { UNITS_PER_BIP } from "./rates";
+import { Address, BigInt, ethereum, log } from "@graphprotocol/graph-ts";
 import { Market, MarketSnapshot } from "../generated/schema";
 import { reconcileOptionalMarketLinks } from "./optional-market-links";
 import { IWildcatMarketRevolving } from "../generated/templates/WildcatMarket/IWildcatMarketRevolving";
@@ -24,7 +25,9 @@ function copyMarketState(market: Market, snapshot: MarketSnapshot): void {
   snapshot.isDelinquent = market.isDelinquent;
   snapshot.isIncurringPenalties = market.isIncurringPenalties;
   snapshot.timeDelinquent = market.timeDelinquent;
+  snapshot.annualInterestUnits = market.annualInterestUnits;
   snapshot.annualInterestBips = market.annualInterestBips;
+  snapshot.commitmentFeeUnits = market.commitmentFeeUnits;
   snapshot.commitmentFeeBips = market.commitmentFeeBips;
   snapshot.reserveRatioBips = market.reserveRatioBips;
   snapshot.drawnAmount = market.drawnAmount;
@@ -33,6 +36,7 @@ function copyMarketState(market: Market, snapshot: MarketSnapshot): void {
     market.lastInterestAccruedTimestamp;
   snapshot.lastInterestAccruedBlockNumber =
     market.lastInterestAccruedBlockNumber;
+  snapshot.originalAnnualInterestUnits = market.originalAnnualInterestUnits;
   snapshot.originalAnnualInterestBips = market.originalAnnualInterestBips;
   snapshot.originalReserveRatioBips = market.originalReserveRatioBips;
   snapshot.temporaryReserveRatioExpiry = market.temporaryReserveRatioExpiry;
@@ -62,6 +66,7 @@ function refreshRevolvingState(market: Market): void {
   let contract = IWildcatMarketRevolving.bind(Address.fromBytes(market.address));
   let commitmentFeeBips = contract.try_commitmentFeeBips();
   if (!commitmentFeeBips.reverted) {
+    market.commitmentFeeUnits = commitmentFeeBips.value.times(BigInt.fromI32(UNITS_PER_BIP));
     market.commitmentFeeBips = commitmentFeeBips.value;
   }
 

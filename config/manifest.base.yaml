@@ -78,6 +78,10 @@ dataSources:
           file: ./abis/Wildcat4626WrapperFactory.json
         - name: IERC20
           file: ./abis/IERC20.json
+        - name: ChainlinkFeedRegistry
+          file: ./abis/ChainlinkFeedRegistry.json
+        - name: ChainlinkAggregator
+          file: ./abis/ChainlinkAggregator.json
       eventHandlers:
         - event: WrapperDeployed(indexed address,indexed address)
           handler: handleWrapperDeployed
@@ -263,6 +267,7 @@ dataSources:
         - KYCAccount
         - KYCFlagBank
         - KYCBitExpiry
+        - KYCRegistryEvent
       abis:
         - name: KYCRegistry
           file: ./abis/v2.5/KYCRegistry.json
@@ -307,6 +312,7 @@ dataSources:
         - KYCBorrowerAllowance
         - KYCHooksAuthorization
         - KYCClosedMarketReclaim
+        - KYCFactoryEvent
       abis:
         - name: KYCRoleProviderFactory
           file: ./abis/v2.5/KYCRoleProviderFactory.json
@@ -893,6 +899,8 @@ templates:
       abis:
         - name: CombinedHooks
           file: ./abis/CombinedHooks.json
+        - name: IWildcatMarketRevolving
+          file: ./abis/IWildcatMarketRevolving.json
       eventHandlers:
         - event: AccountAccessGranted(indexed address,indexed address,uint32)
           handler: handleAccountAccessGranted

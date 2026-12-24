@@ -548,6 +548,7 @@ type UpdateProtocolFeeConfiguration @entity(immutable: true) {
 
 type NewSanctionsEscrow @entity(immutable: true) {
   id: ID!
+  sentinel: Bytes!
   escrow: SanctionsEscrow
   borrowerProfile: Borrower!
   borrower: Bytes! # address
@@ -561,6 +562,7 @@ type NewSanctionsEscrow @entity(immutable: true) {
 
 type SanctionOverride @entity(immutable: true) {
   id: ID!
+  sentinel: Bytes!
   status: SanctionOverrideStatus!
   borrowerProfile: Borrower!
   borrower: Bytes! # address
@@ -573,6 +575,7 @@ type SanctionOverride @entity(immutable: true) {
 
 type SanctionOverrideRemoved @entity(immutable: true) {
   id: ID!
+  sentinel: Bytes!
   status: SanctionOverrideStatus!
   borrowerProfile: Borrower!
   borrower: Bytes! # address
@@ -599,9 +602,10 @@ type SanctionsEscrow @entity {
   creation: NewSanctionsEscrow @derivedFrom(field: "escrow")
 }
 
-"Latest event-derived override state for one borrower/account pair."
+"Latest override state for one sentinel, borrower and account."
 type SanctionOverrideStatus @entity {
-  id: ID! # borrower-account
+  id: ID! # sentinel-borrower-account
+  sentinel: Bytes!
   borrower: Borrower!
   borrowerAddress: Bytes!
   account: Bytes!
@@ -757,6 +761,7 @@ type RoleProviderInstance @entity {
   deployedAtTimestamp: BigInt
   deployedAtTransaction: Bytes
   deployedAtLogIndex: BigInt
+  events: [KYCFactoryEvent!]! @derivedFrom(field: "provider")
   attachments: [RoleProvider!]! @derivedFrom(field: "providerInstance")
   members: [RoleProviderMember!]! @derivedFrom(field: "provider")
   administratorChanges: [RoleProviderAdministratorChange!]!
@@ -777,26 +782,36 @@ type RoleProviderFactory @entity {
   lifecycle: FactoryLifecycle!
   configured: Boolean!
   eventIndex: Int!
+  deploymentTarget: Boolean!
+  deployedAtBlock: BigInt
+  deployedAtTransaction: Bytes
   registry: KYCRegistry
   administrator: Bytes
   pendingAdministrator: Bytes
   slotReclamationEnabled: Boolean
   providers: [RoleProviderInstance!]! @derivedFrom(field: "deploymentFactory")
+  approvals: [KYCHooksFactoryApproval!]! @derivedFrom(field: "factory")
+  allowances: [KYCBorrowerAllowance!]! @derivedFrom(field: "factory")
+  authorizations: [KYCHooksAuthorization!]! @derivedFrom(field: "factory")
+  reclaims: [KYCClosedMarketReclaim!]! @derivedFrom(field: "factory")
+  events: [KYCFactoryEvent!]! @derivedFrom(field: "factory")
 }
 
 type KYCRegistry @entity {
-  id: ID! # registry address
+  id: ID!
   administrator: Bytes!
   pendingAdministrator: Bytes
+  deploymentTarget: Boolean!
   deployedAtBlock: BigInt!
   deployedAtTransaction: Bytes!
   keepers: [KYCKeeper!]! @derivedFrom(field: "registry")
   accounts: [KYCAccount!]! @derivedFrom(field: "registry")
   policyFactories: [RoleProviderFactory!]! @derivedFrom(field: "registry")
+  events: [KYCRegistryEvent!]! @derivedFrom(field: "registry")
 }
 
 type KYCKeeper @entity {
-  id: ID! # registry-account
+  id: ID! # registry-keeper
   registry: KYCRegistry!
   account: Bytes!
   allowed: Boolean!
@@ -807,7 +822,11 @@ type KYCAccount @entity {
   registry: KYCRegistry!
   account: Bytes!
   registered: Boolean!
+  # Registration, removal, flag or explicit expiry changes.
+  lastChangedBlock: BigInt
+  lastChangedTimestamp: BigInt
   banks: [KYCFlagBank!]! @derivedFrom(field: "account")
+  events: [KYCRegistryEvent!]! @derivedFrom(field: "account")
 }
 
 type KYCFlagBank @entity {
@@ -816,9 +835,16 @@ type KYCFlagBank @entity {
   bank: Int!
   flags: BigInt!
   expiringMask: BigInt!
+  # The last BankUpdated log, including writes of unchanged flags.
   lastKeeper: Bytes
   lastSourceId: Int
+  lastWrittenBlock: BigInt
+  lastWrittenTimestamp: BigInt
+  # A change to flags or stored expiries. Elapsed time alone emits no log.
+  lastChangedBlock: BigInt
+  lastChangedTimestamp: BigInt
   expiries: [KYCBitExpiry!]! @derivedFrom(field: "flagBank")
+  events: [KYCRegistryEvent!]! @derivedFrom(field: "flagBank")
 }
 
 type KYCBitExpiry @entity {
@@ -826,6 +852,83 @@ type KYCBitExpiry @entity {
   flagBank: KYCFlagBank!
   bit: Int!
   expiresAt: BigInt!
+}
+
+enum KYCRegistryEventKind {
+  AdministratorTransferRequested
+  AdministratorTransferCancelled
+  AdministratorTransferred
+  KeeperUpdated
+  LenderRegistered
+  LenderRemoved
+  BankUpdated
+  BitExpiryUpdated
+}
+
+type KYCRegistryEvent @entity(immutable: true) {
+  id: ID! # transaction hash-log index
+  registry: KYCRegistry!
+  kind: KYCRegistryEventKind!
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: Bytes!
+  logIndex: BigInt!
+  account: KYCAccount
+  flagBank: KYCFlagBank
+  keeper: Bytes
+  sourceId: Int
+  previousFlags: BigInt
+  newFlags: BigInt
+  bit: Int
+  expiresAt: BigInt
+  caller: Bytes
+  allowed: Boolean
+  administrator: Bytes
+  previousPendingAdministrator: Bytes
+  pendingAdministrator: Bytes
+  newAdministrator: Bytes
+}
+
+enum KYCFactoryEventKind {
+  AdministratorTransferRequested
+  AdministratorTransferCancelled
+  AdministratorTransferred
+  HooksFactoryUpdated
+  SlotReclamationEnabledUpdated
+  RoleProviderDeployed
+  ProviderAttachmentEnabledUpdated
+  BorrowerAllowanceUpdated
+  HooksAuthorized
+  UnusedSlotsReduced
+  HooksBorrowerMigrated
+  ClosedMarketSlotReclaimed
+}
+
+type KYCFactoryEvent @entity(immutable: true) {
+  id: ID! # transaction hash-log index
+  factory: RoleProviderFactory!
+  kind: KYCFactoryEventKind!
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: Bytes!
+  logIndex: BigInt!
+  administrator: Bytes
+  previousPendingAdministrator: Bytes
+  pendingAdministrator: Bytes
+  newAdministrator: Bytes
+  provider: RoleProviderInstance
+  enabled: Boolean
+  hooksFactory: Bytes
+  hooksInstance: Bytes
+  borrower: Bytes
+  previousAllowance: BigInt
+  newAllowance: BigInt
+  previousApprovedMarketCount: BigInt
+  newApprovedMarketCount: BigInt
+  caller: Bytes
+  previousBorrower: Bytes
+  activeSlotsMoved: BigInt
+  reclaim: KYCClosedMarketReclaim
 }
 
 type KYCBankPolicy @entity(immutable: true) {
@@ -959,6 +1062,7 @@ type HooksConfig @entity {
   periodDuration: Int!
   withdrawalWindowDuration: Int!
   periodicTermClosed: Boolean!
+  pendingAprChangeAnnualInterestUnits: Int!
   pendingAprChangeAnnualInterestBips: Int!
   pendingAprChangeProposalTimestamp: Int!
   pendingAprChangeResponseWindowStart: Int!
@@ -1013,6 +1117,9 @@ type AnnualInterestBipsReductionProposed @entity(immutable: true) {
   id: ID! # RECORD-marketAddress-marketEventIndex
   hooks: HooksInstance! # address
   market: Market! # address
+  "Nominal annual rate in 20 ppm units. Five units equal one basis point."
+  annualInterestUnits: Int!
+  "Whole basis points, rounded down. Use annualInterestUnits for calculations."
   annualInterestBips: Int!
   proposalTimestamp: Int!
   responseWindowStart: Int!
@@ -1039,6 +1146,9 @@ type AnnualInterestBipsReductionExecuted @entity(immutable: true) {
   id: ID! # RECORD-marketAddress-marketEventIndex
   hooks: HooksInstance! # address
   market: Market! # address
+  "Nominal annual rate in 20 ppm units. Five units equal one basis point."
+  annualInterestUnits: Int!
+  "Whole basis points, rounded down. Use annualInterestUnits for calculations."
   annualInterestBips: Int!
   blockNumber: Int!
   blockTimestamp: Int!
@@ -1441,6 +1551,7 @@ type MarketDeploymentConfig @entity(immutable: true) {
   id: ID! # transaction hash and log index
   market: Market!
   maxTotalSupply: BigInt!
+  annualInterestUnits: BigInt!
   annualInterestBips: BigInt!
   delinquencyFeeBips: BigInt!
   withdrawalBatchDuration: BigInt!
@@ -1502,6 +1613,7 @@ type MarketDefaultRecorded @entity(immutable: true) {
 type RevolvingMarketDeployment @entity(immutable: true) {
   id: ID! # transaction hash and log index
   market: Market!
+  commitmentFeeUnits: BigInt!
   commitmentFeeBips: BigInt!
   blockNumber: BigInt!
   blockTimestamp: BigInt!
@@ -1528,6 +1640,7 @@ type PendingMarketDeployment @entity {
   hasHooksData: Boolean!
   hasRevolvingConfig: Boolean!
   maxTotalSupply: BigInt
+  annualInterestUnits: BigInt
   annualInterestBips: BigInt
   delinquencyFeeBips: BigInt
   withdrawalBatchDuration: BigInt
@@ -1538,6 +1651,7 @@ type PendingMarketDeployment @entity {
   originationFeeAssetAddress: Bytes
   originationFeeAmount: BigInt
   hooksData: Bytes
+  commitmentFeeUnits: BigInt
   commitmentFeeBips: BigInt
 }
 
@@ -1943,8 +2057,12 @@ type Market @entity {
   # earlier protocol families project the clock from events.
   timeDelinquent: Int!
   # Annual interest rate accrued to lenders, in basis points
+  "Nominal annual rate in 20 ppm units. Five units equal one basis point."
+  annualInterestUnits: Int!
+  "Whole basis points, rounded down. Use annualInterestUnits for calculations."
   annualInterestBips: Int!
   # Revolving-only annual commitment fee rate, in basis points
+  commitmentFeeUnits: BigInt
   commitmentFeeBips: BigInt
   # Percentage of outstanding balance that must be held in liquid reserves
   reserveRatioBips: Int!
@@ -1955,6 +2073,7 @@ type Market @entity {
   lastInterestAccruedTimestamp: Int!
   lastInterestAccruedBlockNumber: Int!
 
+  originalAnnualInterestUnits: Int!
   originalAnnualInterestBips: Int!
   originalReserveRatioBips: Int!
   temporaryReserveRatioExpiry: Int!
@@ -2132,13 +2251,18 @@ type MarketSnapshot @entity {
   isDelinquent: Boolean!
   isIncurringPenalties: Boolean!
   timeDelinquent: Int!
+  "Nominal annual rate in 20 ppm units. Five units equal one basis point."
+  annualInterestUnits: Int!
+  "Whole basis points, rounded down. Use annualInterestUnits for calculations."
   annualInterestBips: Int!
+  commitmentFeeUnits: BigInt
   commitmentFeeBips: BigInt
   reserveRatioBips: Int!
   drawnAmount: BigInt
   scaleFactor: BigInt!
   lastInterestAccruedTimestamp: Int!
   lastInterestAccruedBlockNumber: Int!
+  originalAnnualInterestUnits: Int!
   originalAnnualInterestBips: Int!
   originalReserveRatioBips: Int!
   temporaryReserveRatioExpiry: Int!
@@ -2402,7 +2526,9 @@ type AnnualInterestBipsUpdated @entity(immutable: true) {
   market: Market!
   annualInterestBipsUpdatedIndex: Int!
   eventIndex: Int!
+  oldAnnualInterestUnits: Int!
   oldAnnualInterestBips: Int! # uint256
+  newAnnualInterestUnits: Int!
   newAnnualInterestBips: Int! # uint256
   caller: Bytes
   blockNumber: Int!

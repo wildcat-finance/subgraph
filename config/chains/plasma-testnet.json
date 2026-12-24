@@ -4,18 +4,60 @@
   "network": "plasma-testnet",
   "chainId": 9746,
   "graphNetwork": "plasma-testnet",
-  "deploymentTargetsReady": false,
+  "deploymentTargetsReady": true,
   "anchors": {
     "archController": {
       "address": "0x1EeBC079aE1e7dCDe31C74A7EF48fA8737673A6a",
       "startBlock": 2994796
     },
     "sanctionsSentinel": {
-      "address": "0x7cc91e3c64A0b5844650d586B87B291AC3A3aaD4",
-      "startBlock": 2994800
+      "address": "0xd82de6f0fE3792C4655813071fD8AcE427a9E76E",
+      "startBlock": 42177961
+    },
+    "historicalSanctionsSentinels": [
+      {
+        "address": "0x7cc91e3c64A0b5844650d586B87B291AC3A3aaD4",
+        "startBlock": 2994800
+      }
+    ],
+    "historicalKycRegistries": [],
+    "kycRegistry": {
+      "address": "0x5f82bff12dff736055a0e1841996e31a7a6b5fc3",
+      "startBlock": 41531011,
+      "initialAdministrator": "0xCa7007a75296b532Ce1606d9e130eAa849800Ca7",
+      "deployTxHash": "0x6b5d3c8abf95978cd7b6e72e86df921dfae89d2b6df9a8d60e72342d4e486959"
     }
   },
-  "hooksTemplates": [],
+  "hooksTemplates": [
+    {
+      "address": "0x2161b562f169686f01458e3c068697e274194a5e",
+      "kind": "FixedTerm",
+      "version": "FixedTermHooks"
+    },
+    {
+      "address": "0xc42ddc7c2f7648c1a17f40e14cdd02a5db8e3279",
+      "kind": "OpenTerm",
+      "version": "OpenTermHooks"
+    },
+    {
+      "address": "0x4EE9cF2D8310979AA6775dDc0c356B5c5644E6DB",
+      "kind": "OpenTerm",
+      "version": "OpenTermHooks",
+      "invalidatesDetachedCredentials": true
+    },
+    {
+      "address": "0xCcA780eC2ED593D7c6CC0Ee779d98dd0c7261E35",
+      "kind": "FixedTerm",
+      "version": "FixedTermHooks",
+      "invalidatesDetachedCredentials": true
+    },
+    {
+      "address": "0x7e2e86c401263649Ed60980966d879C5b609e393",
+      "kind": "PeriodicTerm",
+      "version": "PeriodicTermHooks",
+      "invalidatesDetachedCredentials": true
+    }
+  ],
   "factories": [
     {
       "label": "standard-v2",
@@ -28,16 +70,86 @@
       "indexed": true,
       "deploymentTarget": false,
       "lifecycle": "active"
+    },
+    {
+      "label": "standard-v2.5.12",
+      "manifestName": "HooksFactoryStandardV2_5_12",
+      "generation": "v2.5.12",
+      "address": "0x7cb3d75dE097F1fc6D4179409E733a1b492Ef27C",
+      "startBlock": 42177974,
+      "indexed": true,
+      "lifecycle": "active",
+      "marketKind": "STANDARD",
+      "abiFamily": "hooks-v2-5-units",
+      "deploymentTarget": true
+    },
+    {
+      "label": "revolving-v2.5.12",
+      "manifestName": "HooksFactoryRevolvingV2_5_12",
+      "generation": "v2.5.12",
+      "address": "0x8D5b2469403Fd26971424D1010f8E0E37ea9544d",
+      "startBlock": 42177974,
+      "indexed": true,
+      "lifecycle": "active",
+      "marketKind": "REVOLVING",
+      "abiFamily": "hooks-v2-5-units",
+      "deploymentTarget": true
     }
   ],
-  "borrowerIdentityRegistries": [],
-  "roleProviderFactories": [],
-  "wrapperFactories": [],
+  "borrowerIdentityRegistries": [
+    {
+      "label": "borrower-identity-registry-v2.5.12",
+      "manifestName": "WildcatBorrowerIdentityRegistryV2_5_12",
+      "generation": "v2.5.12",
+      "address": "0x852b7cB0f511bc06025e02CB741579fC60765475",
+      "startBlock": 42177961,
+      "indexed": true,
+      "lifecycle": "active"
+    }
+  ],
+  "roleProviderFactories": [
+    {
+      "label": "kyc-role-provider-factory-v2",
+      "manifestName": "KYCRoleProviderFactory",
+      "kind": "KYC_POLICY",
+      "generation": "v2",
+      "address": "0x95a68702fe2e413a2e007b7cd79be0680ecc2fc8",
+      "startBlock": 41531014,
+      "initialAdministrator": "0xCa7007a75296b532Ce1606d9e130eAa849800Ca7",
+      "deployTxHash": "0xe3c893f5d1cbfec9b8d11f69e39803d8a2fd253d585c31bf73ceb755ed585838",
+      "indexed": true,
+      "lifecycle": "active",
+      "deploymentTarget": true,
+      "registry": "0x5f82bff12dff736055a0e1841996e31a7a6b5fc3"
+    },
+    {
+      "label": "access-list-role-provider-factory-v2.5.12",
+      "manifestName": "AccessListRoleProviderFactoryV2_5_12",
+      "generation": "v2.5.12",
+      "address": "0x2e1670a1CDAD90af5F164d21dd7D61a529C82144",
+      "startBlock": 42177987,
+      "indexed": true,
+      "lifecycle": "active",
+      "kind": "ACCESS_LIST"
+    }
+  ],
+  "wrapperFactories": [
+    {
+      "label": "wrapper-v2.5.12",
+      "manifestName": "Wildcat4626WrapperFactoryV2_5_12",
+      "generation": "v2.5.12",
+      "address": "0x5edb38aeA9276BaB7Dd85e68E6dADAbaa40e4511",
+      "startBlock": 42177949,
+      "indexed": true,
+      "lifecycle": "active",
+      "deploymentTarget": true
+    }
+  ],
   "collateralFactories": [],
   "features": {
     "analytics": true,
     "collateral": false,
-    "wrappers": false
+    "wrappers": true
   },
   "pricing": {
     "mode": "USD_PEG",
@@ -60,15 +172,17 @@
   },
   "compatibility": {
     "canonicalFactoryByMarketKind": {
-      "STANDARD": "standard-v2"
+      "STANDARD": "standard-v2.5.12",
+      "REVOLVING": "revolving-v2.5.12"
     },
-    "primaryWrapperFactory": null,
+    "primaryWrapperFactory": "wrapper-v2.5.12",
     "primaryCollateralFactory": null
   },
   "provenance": {
-    "kind": "legacy-subgraph-config",
-    "source": "subgraph/networks.json",
-    "sourceRevision": "919e3e1fe2464313139a1cd2fbd09a4b45377deb",
-    "sha256": "8f502a36794d3cff27d6b8ce4dc17fa3cdc3960bf99ead4760ce54cf4b069d2d"
+    "kind": "protocol-ceremony-handoff",
+    "source": "v2-protocol/deployments/plasma-testnet/ceremony-evidence/v2.5.12-9746-2026-12-23T08-57-26.247Z.zip#handoff.json",
+    "sourceRevision": "9b22172d91e050914fbd79c46440757f570afb90",
+    "sha256": "1ba19bc5cda3fc66760b11f3334ddc213d745fec6022a967a28e1ce1a0bc8a50",
+    "kycSha256": "54279fc2f53af60c6ec69f51c089694e4abb90e03ce2dd198e994e123c7f24bb"
   }
 }

@@ -32,11 +32,17 @@ function relevant(abi) {
   return abi.filter(entry => ["event", "function"].includes(entry.type));
 }
 
+// Keep the historical bindings available for their own event generations.
+// These four groups changed rate units together in v2.5.12.
+const unitsFiles = new Set([
+  "HooksFactory.json", "WildcatMarket.json", "IWildcatMarketRevolving.json", "CombinedHooks.json"
+]);
 let checked = 0;
 for (const file of [
   ...fs.readdirSync(path.join(repoRoot, "abis/v2.5"))
     .filter(file => file.endsWith(".json") && file !== "WildcatMarketLegacyState.json")
-    .map(file => `abis/v2.5/${file}`),
+    .map(file => unitsFiles.has(file)
+      ? `abis/v2.5.12/${file}` : `abis/v2.5/${file}`),
   "abis/Wildcat4626Wrapper.json", "abis/Wildcat4626WrapperFactory.json",
 ]) {
   const name = path.basename(file, ".json");

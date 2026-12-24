@@ -1,3 +1,4 @@
+import { UNITS_PER_BIP } from "./rates";
 import { generateMarketEventId, loadExistingMarket } from "./utils";
 import {
   createAccountAccessGranted,
@@ -30,11 +31,11 @@ import {
   getLenderHooksAccess,
   getOrInitializeLenderHooksAccess,
   getOrInitializeRoleProvider,
-  getRoleProvider,
+  createRoleProvider,
 } from "../generated/UncrashableEntityHelpers";
 import { Address, BigInt, ethereum } from "@graphprotocol/graph-ts";
 
-import { HooksConfig, HooksInstance, Market } from "../generated/schema";
+import { HooksConfig, HooksInstance, Market, RoleProvider } from "../generated/schema";
 import { saveMarketAndSnapshot } from "./market-domain";
 import { recordMarketEvent } from "./market-event-domain";
 import { getOrCreateRoleProviderInstance } from "./role-provider-domain";
@@ -79,6 +80,27 @@ export function handleAccountAccessGranted(
   );
 }
 
+// The snapshot at the end of the deployment block can omit a provider
+// removed in that block. A later log still identifies both ends of the link.
+function getAttachment(hooks: Address, address: Address): RoleProvider {
+  let id = generateRoleProviderId(hooks, address);
+  let existing = RoleProvider.load(id);
+  if (existing != null) return existing;
+  return createRoleProvider(id, {
+    hooks: generateHooksInstanceId(hooks),
+    providerAddress: address,
+    providerInstance: getOrCreateRoleProviderInstance(address).id,
+    timeToLive: BigInt.zero(),
+    isPullProvider: false,
+    pullProviderIndex: 0,
+    isPushProvider: false,
+    pushProviderIndex: 0,
+    isApproved: false,
+    addedEvent: null,
+    removedEvent: null,
+  });
+}
+
 export function handleAccountAccessGrantedValues(
   event: ethereum.Event,
   providerAddress: Address,
@@ -87,9 +109,7 @@ export function handleAccountAccessGrantedValues(
   credentialTimestamp: BigInt
 ): void {
   let hooks = getHooksInstance(generateHooksInstanceId(event.address));
-  let provider = getRoleProvider(
-    generateRoleProviderId(event.address, providerAddress)
-  );
+  let provider = getAttachment(event.address, providerAddress);
   let lenderHooksAccess = getOrInitializeLenderHooksAccess(
     generateLenderHooksAccessId(event.address, accountAddress),
     {
@@ -476,6 +496,7 @@ export function handlePeriodicTermClosed(event: PeriodicTermClosedEvent): void {
 function clearPendingAprChange(market: Address): void {
   let hooksConfig = HooksConfig.load(generateHooksConfigId(market));
   if (hooksConfig != null) {
+    hooksConfig.pendingAprChangeAnnualInterestUnits = 0;
     hooksConfig.pendingAprChangeAnnualInterestBips = 0;
     hooksConfig.pendingAprChangeProposalTimestamp = 0;
     hooksConfig.pendingAprChangeResponseWindowStart = 0;
@@ -520,14 +541,27 @@ export function handleAnnualInterestBipsReductionProposalCancelled(
 export function handleAnnualInterestBipsReductionExecuted(
   event: AnnualInterestBipsReductionExecutedEvent
 ): void {
-  let marketId = generateMarketId(event.params.market);
+  handleRateReductionExecuted(
+    event,
+    event.params.market,
+    event.params.annualInterestBips * UNITS_PER_BIP
+  );
+}
+
+export function handleRateReductionExecuted(
+  event: ethereum.Event,
+  marketAddress: Address,
+  units: i32
+): void {
+  let marketId = generateMarketId(marketAddress);
   let market = Market.load(marketId);
   if (market != null) {
     recordMarketEvent(event, market, "APR_REDUCTION_EXECUTED");
     createAnnualInterestBipsReductionExecuted(generateMarketEventId(market), {
       hooks: generateHooksInstanceId(event.address),
       market: market.id,
-      annualInterestBips: event.params.annualInterestBips,
+      annualInterestUnits: units,
+      annualInterestBips: units / UNITS_PER_BIP,
       blockNumber: event.block.number.toI32(),
       transactionHash: event.transaction.hash,
       blockLogIndex: event.logIndex.toI32(),
@@ -537,35 +571,54 @@ export function handleAnnualInterestBipsReductionExecuted(
     market.eventIndex = market.eventIndex + 1;
     market.save();
   }
-  clearPendingAprChange(event.params.market);
+  clearPendingAprChange(marketAddress);
 }
 
 export function handleAnnualInterestBipsReductionProposed(
   event: AnnualInterestBipsReductionProposedEvent
 ): void {
-  let marketId = generateMarketId(event.params.market);
+  handleRateReductionProposed(
+    event,
+    event.params.market,
+    event.params.annualInterestBips * UNITS_PER_BIP,
+    event.params.proposalTimestamp.toI32(),
+    event.params.responseWindowStart.toI32(),
+    event.params.responseWindowEnd.toI32()
+  );
+}
+
+export function handleRateReductionProposed(
+  event: ethereum.Event,
+  marketAddress: Address,
+  units: i32,
+  proposalTimestamp: i32,
+  responseWindowStart: i32,
+  responseWindowEnd: i32
+): void {
+  let marketId = generateMarketId(marketAddress);
   let market = Market.load(marketId);
   if (market != null) {
     recordMarketEvent(event, market, "APR_REDUCTION_PROPOSED");
-    let hooksConfig = getHooksConfig(generateHooksConfigId(event.params.market));
+    let hooksConfig = getHooksConfig(generateHooksConfigId(marketAddress));
     createAnnualInterestBipsReductionProposed(generateMarketEventId(market), {
       hooks: generateHooksInstanceId(event.address),
       market: market.id,
-      annualInterestBips: event.params.annualInterestBips,
-      proposalTimestamp: event.params.proposalTimestamp.toI32(),
-      responseWindowStart: event.params.responseWindowStart.toI32(),
-      responseWindowEnd: event.params.responseWindowEnd.toI32(),
+      annualInterestUnits: units,
+      annualInterestBips: units / UNITS_PER_BIP,
+      proposalTimestamp: proposalTimestamp,
+      responseWindowStart: responseWindowStart,
+      responseWindowEnd: responseWindowEnd,
       blockNumber: event.block.number.toI32(),
       transactionHash: event.transaction.hash,
       blockLogIndex: event.logIndex.toI32(),
       blockTimestamp: event.block.timestamp.toI32(),
       eventIndex: market.eventIndex,
     });
-    hooksConfig.pendingAprChangeAnnualInterestBips =
-      event.params.annualInterestBips;
-    hooksConfig.pendingAprChangeProposalTimestamp = event.params.proposalTimestamp.toI32();
-    hooksConfig.pendingAprChangeResponseWindowStart = event.params.responseWindowStart.toI32();
-    hooksConfig.pendingAprChangeResponseWindowEnd = event.params.responseWindowEnd.toI32();
+    hooksConfig.pendingAprChangeAnnualInterestUnits = units;
+    hooksConfig.pendingAprChangeAnnualInterestBips = units / UNITS_PER_BIP;
+    hooksConfig.pendingAprChangeProposalTimestamp = proposalTimestamp;
+    hooksConfig.pendingAprChangeResponseWindowStart = responseWindowStart;
+    hooksConfig.pendingAprChangeResponseWindowEnd = responseWindowEnd;
     market.eventIndex = market.eventIndex + 1;
     market.save();
     hooksConfig.save();
@@ -665,9 +718,7 @@ export function handleRoleProviderRemovedValues(
   pushProviderIndex: BigInt | null
 ): void {
   let hooks = getHooksInstance(generateHooksInstanceId(event.address));
-  let roleProvider = getRoleProvider(
-    generateRoleProviderId(event.address, providerAddress)
-  );
+  let roleProvider = getAttachment(event.address, providerAddress);
 
   let roleProviderRemovedId = generateHooksInstanceEventId(hooks);
   createRoleProviderRemoved(roleProviderRemovedId, {
@@ -724,14 +775,13 @@ export function handleRoleProviderUpdatedValues(
   newPushProviderIndex: i32
 ): void {
   let hooks = getHooksInstance(generateHooksInstanceId(event.address));
-  let roleProvider = getRoleProvider(
-    generateRoleProviderId(event.address, providerAddress)
-  );
+  let roleProvider = getAttachment(event.address, providerAddress);
 
   let nullProviderIndex = 2 ** 24 - 1;
   roleProvider.pullProviderIndex = newPullProviderIndex;
   roleProvider.pushProviderIndex = newPushProviderIndex;
   roleProvider.timeToLive = newTimeToLive;
+  roleProvider.isApproved = true;
   roleProvider.isPullProvider =
     roleProvider.pullProviderIndex != nullProviderIndex;
   roleProvider.isPushProvider =
@@ -771,6 +821,7 @@ export function handleTemporaryExcessReserveRatioActivated(
     return;
   }
   recordMarketEvent(event, market, "TEMPORARY_RESERVE_RATIO_ACTIVATED");
+  market.originalAnnualInterestUnits = market.annualInterestUnits;
   market.originalAnnualInterestBips = market.annualInterestBips;
   market.originalReserveRatioBips = event.params.originalReserveRatioBips.toI32();
   market.temporaryReserveRatioExpiry = event.params.temporaryReserveRatioExpiry.toI32();
@@ -789,6 +840,7 @@ export function handleTemporaryExcessReserveRatioCanceled(
     return;
   }
   recordMarketEvent(event, market, "TEMPORARY_RESERVE_RATIO_CANCELLED");
+  market.originalAnnualInterestUnits = 0;
   market.originalAnnualInterestBips = 0;
   market.temporaryReserveRatioActive = false;
   market.originalReserveRatioBips = 0;
@@ -807,6 +859,7 @@ export function handleTemporaryExcessReserveRatioExpired(
     return;
   }
   recordMarketEvent(event, market, "TEMPORARY_RESERVE_RATIO_EXPIRED");
+  market.originalAnnualInterestUnits = 0;
   market.originalAnnualInterestBips = 0;
   market.temporaryReserveRatioActive = false;
   market.originalReserveRatioBips = 0;

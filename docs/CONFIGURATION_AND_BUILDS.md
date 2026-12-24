@@ -1,7 +1,7 @@
 # v2.5 subgraph configuration and builds
 
-The [v2.5.17 release notes](./V2_5_17_PROTOCOL_COMPATIBILITY.md) cover the
-Sepolia v2.5.10 factory rotation, historical markets, KYC registry, and policy factory.
+The [v2.5.20 release notes](./V2_5_20_PROTOCOL_COMPATIBILITY.md) cover all
+four v2.5.12 deployments, historical markets, KYC registries and policy factories.
 The [event model](./V2_5_9_EVENT_MODEL.md) describes the v2.5 mappings.
 
 The v2.5 subgraph shares one schema and one set of mappings across chains.
@@ -67,7 +67,7 @@ exactly one target of each market kind, and select one wrapper target on chains
 where wrappers are enabled.
 
 Builds support address-pending descriptors. Deployments require
-`deploymentTargetsReady: true` and an explicit version label such as `v2.5.17`.
+`deploymentTargetsReady: true` and an explicit version label such as `v2.5.20`.
 
 ## Commands
 
@@ -109,7 +109,8 @@ blocks:
 2. Add the v2.5 standard, revolving, and wrapper factory records to the relevant
    chain descriptor with exact generation and ABI-family metadata.
    On Sepolia, pre-v2.5 hooks factories use the legacy ABI families.
-   The v2.5 release factories use `hooks-v2-5` / `V2_5` / `BASE`.
+   Earlier v2.5 factories use `hooks-v2-5`. The v2.5.12 factories use
+   `hooks-v2-5-units`. Both have event generation `V2_5` and adapter `BASE`.
 3. Keep each previously indexed factory that deployed hooks instances, markets,
    or wrappers. Keep wrapper factories pinned by retained markets and any v1
    delegation target. Check deployment logs before excluding an empty generation.
@@ -143,7 +144,8 @@ data-source context.
 
 The `BASE` and `FORCE_BUYBACK` hooked-market tuple shapes have separate minimal
 ABI bindings, so historical factories and v2.5 factories can coexist on one
-chain without network-wide ABI swapping. The single `CombinedHooks` and market
-dynamic templates still require their core event/call ABIs to match. Config
-validation permits different adapter families but fails if those core ABI paths
-diverge.
+chain. Within v2.5, factories select either the original whole-bip templates
+or the units-based templates for their hooks and markets. Keep both sets of
+bindings when adding a new generation. Check the rendered addresses, source
+blocks, and template metadata against the pinned protocol checkout with
+`yarn check:protocol-handoffs <protocol-directory>`.

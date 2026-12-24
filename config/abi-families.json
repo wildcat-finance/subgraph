@@ -54,5 +54,19 @@
       "ChainlinkFeedRegistry": "./abis/ChainlinkFeedRegistry.json",
       "ChainlinkAggregator": "./abis/ChainlinkAggregator.json"
     }
+  },
+  "hooks-v2-5-units": {
+    "kind": "hooksFactory",
+    "eventGeneration": "V2_5",
+    "hookedMarketAbi": "BASE",
+    "abis": {
+      "HooksFactory": "./abis/v2.5.12/HooksFactory.json",
+      "WildcatMarket": "./abis/v2.5.12/WildcatMarket.json",
+      "IWildcatMarketRevolving": "./abis/v2.5.12/IWildcatMarketRevolving.json",
+      "CombinedHooks": "./abis/v2.5.12/CombinedHooks.json",
+      "IERC20": "./abis/IERC20.json",
+      "ChainlinkFeedRegistry": "./abis/ChainlinkFeedRegistry.json",
+      "ChainlinkAggregator": "./abis/ChainlinkAggregator.json"
+    }
   }
 }

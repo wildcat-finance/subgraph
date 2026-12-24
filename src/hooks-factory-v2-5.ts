@@ -1,3 +1,4 @@
+import { rateUnits, wholeBips, UNITS_ABI } from "./rates";
 import {
   Address,
   BigDecimal,
@@ -37,6 +38,8 @@ import {
 } from "../generated/schema";
 import {
   CombinedHooksV2_5 as CombinedHooksTemplate,
+  CombinedHooksV2_5Units,
+  WildcatMarketV2_5Units,
   WildcatMarketV2_5 as MarketTemplate,
 } from "../generated/templates";
 import {
@@ -319,7 +322,11 @@ export function handleHooksInstanceDeployed(event: ethereum.Event): void {
   context.setString(CONTEXT_TEMPLATE_REGISTRATION, registration.id);
   context.setString(CONTEXT_HOOKS_TEMPLATE, template.id);
   context.setString(CONTEXT_HOOKS_KIND, template.kind);
-  CombinedHooksTemplate.createWithContext(hooksAddress, context);
+  if (factory.abiFamily == UNITS_ABI) {
+    CombinedHooksV2_5Units.createWithContext(hooksAddress, context);
+  } else {
+    CombinedHooksTemplate.createWithContext(hooksAddress, context);
+  }
 }
 
 export function handleHooksInstanceRoleProviders(
@@ -452,7 +459,9 @@ export function handleMarketDeploymentConfig(event: ethereum.Event): void {
   let config = new MarketDeploymentConfig(generateEventId(event));
   config.market = marketId;
   config.maxTotalSupply = bigIntParam(event, 1);
-  config.annualInterestBips = bigIntParam(event, 2);
+  const factory = getOrCreateHooksFactory(event.address, "Legacy");
+  config.annualInterestUnits = rateUnits(bigIntParam(event, 2), factory.abiFamily);
+  config.annualInterestBips = wholeBips(config.annualInterestUnits);
   config.delinquencyFeeBips = bigIntParam(event, 3);
   config.withdrawalBatchDuration = bigIntParam(event, 4);
   config.reserveRatioBips = bigIntParam(event, 5);
@@ -472,6 +481,7 @@ export function handleMarketDeploymentConfig(event: ethereum.Event): void {
   config.save();
 
   pending.maxTotalSupply = config.maxTotalSupply;
+  pending.annualInterestUnits = config.annualInterestUnits;
   pending.annualInterestBips = config.annualInterestBips;
   pending.delinquencyFeeBips = config.delinquencyFeeBips;
   pending.withdrawalBatchDuration = config.withdrawalBatchDuration;
@@ -515,15 +525,19 @@ export function handleRevolvingMarketDeployed(event: ethereum.Event): void {
   if (pending == null) {
     return;
   }
-  let commitmentFeeBips = bigIntParam(event, 1);
+  const factory = getOrCreateHooksFactory(event.address, "Revolving");
+  let units = rateUnits(bigIntParam(event, 1), factory.abiFamily);
+  let commitmentFeeBips = wholeBips(units);
   let record = new RevolvingMarketDeployment(generateEventId(event));
   record.market = marketId;
+  record.commitmentFeeUnits = units;
   record.commitmentFeeBips = commitmentFeeBips;
   record.blockNumber = event.block.number;
   record.blockTimestamp = event.block.timestamp;
   record.transactionHash = event.transaction.hash;
   record.blockLogIndex = event.logIndex;
   record.save();
+  pending.commitmentFeeUnits = units;
   pending.commitmentFeeBips = commitmentFeeBips;
   pending.hasRevolvingConfig = true;
   pending.save();
@@ -706,6 +720,7 @@ function finalizeMarketDeployment(
     borrowerIdentityRegistry: borrowerIdentityRegistry.id,
     borrowerIdentityRegistryAddress: borrowerIdentityRegistryAddress,
     controller: null,
+    annualInterestUnits: (pending.annualInterestUnits as BigInt).toI32(),
     annualInterestBips: (pending.annualInterestBips as BigInt).toI32(),
     decimals: asset.decimals,
     delinquencyGracePeriod:
@@ -739,6 +754,7 @@ function finalizeMarketDeployment(
     createdAtLogIndex: createdAtLogIndex,
     hooks: hooks.id,
     hooksFactory: factory.id,
+    commitmentFeeUnits: factory.marketKind == "REVOLVING" ? pending.commitmentFeeUnits : null,
     commitmentFeeBips: commitmentFeeBips,
     drawnAmount: drawnAmount,
     requestedHooks: pending.requestedHooks,
@@ -767,7 +783,11 @@ function finalizeMarketDeployment(
   context.setString(CONTEXT_TEMPLATE_REGISTRATION, hooks.templateRegistration);
   context.setString(CONTEXT_HOOKS_TEMPLATE, hooks.hooksTemplate);
   context.setString(CONTEXT_HOOKS_KIND, hooks.kind);
-  MarketTemplate.createWithContext(Address.fromString(pending.id), context);
+  if (factory.abiFamily == UNITS_ABI) {
+    WildcatMarketV2_5Units.createWithContext(Address.fromString(pending.id), context);
+  } else {
+    MarketTemplate.createWithContext(Address.fromString(pending.id), context);
+  }
   hooks.numMarkets = hooks.numMarkets + 1;
   hooks.save();
   recordMarketCreated(pending.borrowerPrincipal, event.block.timestamp);

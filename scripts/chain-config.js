@@ -587,11 +587,21 @@ function validateChainConfig(config, abiFamilies, options = {}) {
   const kycAnchors = ["kycRoleProvider", "kycRegistry"].filter(name => config.anchors?.[name] !== undefined);
   assertExactKeys(
     config.anchors,
-    ["archController", "sanctionsSentinel", ...kycAnchors],
+    ["archController", "sanctionsSentinel", "historicalSanctionsSentinels", "historicalKycRegistries", ...kycAnchors],
     `${context}.anchors`
   );
-  for (const name of kycAnchors) {
-    const kyc = config.anchors[name];
+  const { historicalSanctionsSentinels, historicalKycRegistries } = config.anchors;
+  if (!Array.isArray(historicalSanctionsSentinels) || !Array.isArray(historicalKycRegistries)) {
+    fail(context, "historical sentinel and registry sources must be arrays");
+  }
+  historicalSanctionsSentinels.forEach((item, i) =>
+    validateAnchor(item, `${context}.anchors.historicalSanctionsSentinels[${i}]`)
+  );
+  const kycSources = [
+    ...kycAnchors.map(name => [name, config.anchors[name]]),
+    ...historicalKycRegistries.map((item, i) => [`historicalKycRegistries[${i}]`, item])
+  ];
+  for (const [name, kyc] of kycSources) {
     const key = `${context}.anchors.${name}`;
     assertExactKeys(kyc, ["address", "startBlock", "initialAdministrator", "deployTxHash"], key);
     assertNonZeroAddress(kyc.address, `${key}.address`);
@@ -628,13 +638,19 @@ function validateChainConfig(config, abiFamilies, options = {}) {
     `${context}.roleProviderFactories`,
     (factory, itemContext) => {
       validateCommonFactory(factory, itemContext, {
-        deploymentTarget: false,
-        additionalKeys: factory.kind === "KYC_POLICY" ? ["kind", "registry", "initialAdministrator"] : ["kind"]
+        deploymentTarget: factory.kind === "KYC_POLICY",
+        additionalKeys: factory.kind === "KYC_POLICY"
+          ? ["kind", "registry", "initialAdministrator", "deployTxHash"] : ["kind"]
       });
       if (factory.kind === "KYC_POLICY") {
         assertNonZeroAddress(factory.initialAdministrator, `${itemContext}.initialAdministrator`);
         assertNonZeroAddress(factory.registry, `${itemContext}.registry`);
-        if (factory.registry.toLowerCase() !== config.anchors.kycRegistry?.address.toLowerCase()) {
+        if (!/^0x[0-9a-fA-F]{64}$/.test(factory.deployTxHash)) {
+          fail(itemContext, "missing KYC factory deployment hash");
+        }
+        const registry = factory.deploymentTarget
+          ? [config.anchors.kycRegistry] : historicalKycRegistries;
+        if (!registry.some(item => item?.address.toLowerCase() === factory.registry.toLowerCase())) {
           fail(itemContext, "KYC policy factory must reference the configured KYC registry");
         }
       }
@@ -646,6 +662,12 @@ function validateChainConfig(config, abiFamilies, options = {}) {
       }
     }
   );
+  const policies = config.roleProviderFactories.filter(f => f.kind === "KYC_POLICY" && f.indexed);
+  if (!config.anchors.kycRegistry || policies.filter(f => f.deploymentTarget).length !== 1 ||
+      historicalKycRegistries.some(item =>
+        !policies.some(f => f.registry.toLowerCase() === item.address.toLowerCase()))) {
+    fail(context, "index each KYC registry with its policy factory and select one current pair");
+  }
   validateFactoryCollection(
     config.wrapperFactories,
     `${context}.wrapperFactories`,
@@ -862,7 +884,8 @@ function validateChainConfig(config, abiFamilies, options = {}) {
   const addressEntries = [
     ["anchors.archController", config.anchors.archController.address],
     ["anchors.sanctionsSentinel", config.anchors.sanctionsSentinel.address],
-    ...kycAnchors.map(name => [`anchors.${name}`, config.anchors[name].address]),
+    ...kycSources.map(([name, item]) => [`anchors.${name}`, item.address]),
+    ...historicalSanctionsSentinels.map((item, i) => [`historicalSanctionsSentinels[${i}]`, item.address]),
     ...config.factories.map(factory => [
       `factories.${factory.label}`,
       factory.address
@@ -906,6 +929,8 @@ function validateChainConfig(config, abiFamilies, options = {}) {
     ...(config.anchors.kycRegistry ? ["KYCRegistry"] : [])
   ]);
   const indexedSources = [
+    ...historicalSanctionsSentinels.map(item => `WildcatSanctionsSentinelAt${item.startBlock}`),
+    ...historicalKycRegistries.map(item => `KYCRegistryAt${item.startBlock}`),
     ...config.factories
       .filter(factory => factory.indexed)
       .map(factory =>
@@ -947,6 +972,14 @@ function validateChainConfig(config, abiFamilies, options = {}) {
     fail(`${context}.provenance.sha256`, "must be a lowercase SHA-256 digest");
   }
 
+  if (config.provenance.kind === "protocol-ceremony-handoff") {
+    if (!HASH_PATTERN.test(config.provenance.kycSha256 || "")) {
+      fail(`${context}.provenance.kycSha256`, "must be a lowercase SHA-256 digest");
+    }
+    if (!/^[a-f0-9]{40}$/.test(config.provenance.sourceRevision || "")) {
+      fail(`${context}.provenance.sourceRevision`, "must be a protocol commit hash");
+    }
+  }
   return config;
 }
 

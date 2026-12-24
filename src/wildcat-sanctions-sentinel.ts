@@ -17,8 +17,8 @@ import { ensureIndexerDeployment } from "./deployment-context";
 import { recordIndexerDiagnostic } from "./indexer-diagnostics";
 import { generateEventId } from "./utils";
 
-function overrideStatusId(borrower: Address, account: Address): string {
-  return borrower.toHexString() + "-" + account.toHexString();
+function overrideStatusId(sentinel: Address, borrower: Address, account: Address): string {
+  return sentinel.toHexString() + "-" + borrower.toHexString() + "-" + account.toHexString();
 }
 
 function updateOverrideStatus(
@@ -28,10 +28,11 @@ function updateOverrideStatus(
   isOverridden: boolean
 ): SanctionOverrideStatus {
   let borrower = getOrCreateBorrower(event, borrowerAddress);
-  let id = overrideStatusId(borrowerAddress, account);
+  let id = overrideStatusId(event.address, borrowerAddress, account);
   let status = SanctionOverrideStatus.load(id);
   if (status == null) {
     status = new SanctionOverrideStatus(id);
+    status.sentinel = event.address;
     status.borrower = borrower.id;
     status.borrowerAddress = borrowerAddress;
     status.account = account;
@@ -87,6 +88,7 @@ export function handleNewSanctionsEscrow(
 
   let entity = new NewSanctionsEscrow(generateEventId(event));
   entity.escrow = escrow == null ? null : escrow.id;
+  entity.sentinel = event.address;
   entity.borrowerProfile = borrower.id;
   entity.borrower = event.params.borrower;
   entity.account = event.params.account;
@@ -109,6 +111,7 @@ export function handleSanctionOverride(event: SanctionOverrideEvent): void {
   );
   let entity = new SanctionOverride(generateEventId(event));
   entity.status = status.id;
+  entity.sentinel = event.address;
   entity.borrowerProfile = borrower.id;
   entity.borrower = event.params.borrower;
   entity.account = event.params.account;
@@ -132,6 +135,7 @@ export function handleSanctionOverrideRemoved(
   );
   let entity = new SanctionOverrideRemoved(generateEventId(event));
   entity.status = status.id;
+  entity.sentinel = event.address;
   entity.borrowerProfile = borrower.id;
   entity.borrower = event.params.borrower;
   entity.account = event.params.account;

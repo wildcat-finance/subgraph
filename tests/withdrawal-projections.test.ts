@@ -117,6 +117,7 @@ function seedMarket(event: ethereum.Event): Market {
     withdrawalBatchDuration: 3600,
     totalAssets: BigInt.zero(),
     maxTotalSupply: BigInt.fromI32(1_000_000),
+    annualInterestUnits: 2500,
     annualInterestBips: 500,
     reserveRatioBips: 1000,
     scaleFactor: RAY,
